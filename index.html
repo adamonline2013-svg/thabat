@@ -23,13 +23,22 @@ footer b{color:#e02424}
 <body>
 <svg class="mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0e0e0e" stroke="#e02424" stroke-width="2.5"/><path d="M42 14a17 17 0 1 0 7 31A20 20 0 0 1 42 14z" fill="#e02424"/><path d="M45 22 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 z" fill="#f6f6f6"/></svg>
 <h1>ثَبات <span>·</span> Thabat</h1>
-<p>صلاة وأذكار · بدون إعلانات</p>
-<a class="dl" href="Thabat.apk" download="Thabat.apk">تنزيل</a>
+<p>صلاة وأذكار ومنبّه سحور · بدون إعلانات</p>
+<a class="dl" href="Thabat-Ramadan.apk" download="Thabat-Ramadan.apk">تنزيل</a>
 <div class="note">Android · بعد التنزيل افتح الملف واسمح بالتثبيت</div>
 <footer>تطوير: <b>آدم</b></footer>
 <script>
 document.querySelector('a.dl').addEventListener('click',function(){
-  try{ fetch('https://abacus.jasoncameron.dev/hit/thabat-dl-5440d11b453a/download',{mode:'no-cors',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(function(){}); }catch(e){}
+  var base='https://abacus.jasoncameron.dev/hit/thabat-dl-5440d11b453a/';
+  function hit(k){ try{ fetch(base+k,{mode:'no-cors',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(function(){}); }catch(e){} }
+  hit('download');
+  try{
+    if(!localStorage.getItem('thabat_dl_id')){
+      var id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();
+      localStorage.setItem('thabat_dl_id',id);
+      hit('unique');
+    }
+  }catch(e){}
 });
 </script>
 </body>

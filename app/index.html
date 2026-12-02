@@ -282,6 +282,14 @@ footer b{color:var(--red)}
         </span>
         <span><h2 style="font-size:19px">التذكيرات</h2><p>أذكار وأحاديث صحيحة بتفتكرك كل ساعة</p></span>
       </button>
+      <button class="opt" data-go="s-suhoor" style="padding:18px 22px">
+        <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px">
+            <ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v6c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M3 3l5 4M21 3l-5 4"/>
+          </svg>
+        </span>
+        <span><h2 style="font-size:19px">منبّه السحور · رمضان</h2><p>طبلة المسحراتي بتصحّيك قبل الفجر</p></span>
+      </button>
       <button class="opt" data-go="s-azkar">
         <span class="ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round">
@@ -338,6 +346,22 @@ footer b{color:var(--red)}
     <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
     <div class="sechead"><h2>التذكيرات</h2><p>بتتوصلك كل ساعة · أذكار وأحاديث صحيحة بمصادرها</p></div>
     <div id="rem-list"></div>
+  </section>
+
+  <!-- SUHOOR -->
+  <section id="s-suhoor" class="screen">
+    <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
+    <div class="sechead"><h2>منبّه السحور</h2><p>طبلة المسحراتي تصحّيك قبل الفجر بوقت يكفيك تستحمى وتتسحر</p></div>
+    <div class="nextcard">
+      <div class="lbl">أقرب منبّه</div>
+      <div class="pname" id="su-time">—</div>
+      <div class="loc" id="su-sub"></div>
+    </div>
+    <label style="display:block;color:#a8a8a8;font-size:15px;margin:14px 4px 6px">يصحّيك قبل الفجر بـ</label>
+    <select id="su-lead" style="width:100%;padding:14px;border-radius:14px;background:#141414;color:#f6f6f6;border:1px solid #2a2a2a;font-size:17px;font-family:inherit"></select>
+    <button class="btn" id="btn-su-toggle" style="margin-top:14px">تفعيل منبّه السحور</button>
+    <button class="btn ghost" id="btn-su-test">🥁 جرّب نغمة المسحراتي</button>
+    <p class="note" id="su-note"></p>
   </section>
 
   <!-- AZKAR -->
@@ -696,12 +720,12 @@ let _playToken = 0;
 /* preload all adhan files into memory so a tap starts instantly */
 function preloadAdhan(){ SHEIKHS.reduce((p,x)=>p.then(()=>loadAudioBlob(x.src)).catch(()=>{}), Promise.resolve()); }
 setTimeout(preloadAdhan, 300);
-function startAudio(src, onFail){
+function startAudio(src, onFail, vol){
   const a = $('#adhan'); const tok = ++_playToken;
   a.pause();
   return loadAudioBlob(src).then(u=>{
     if(tok!==_playToken) return;
-    a.src = u; a.volume = 1; a.muted = false; a.currentTime = 0;
+    a.src = u; a.volume = (vol==null?1:vol); a.muted = false; a.currentTime = 0;
     return a.play();
   }).catch(e=>{ if(tok===_playToken){ if(onFail) onFail(e); toast('تعذر تشغيل الصوت: '+(e&&e.message?e.message:e), 5000); } });
 }
@@ -717,7 +741,7 @@ function openSheikhModal(id){
   $('#adhan-modal-name').textContent = s.name;
   $('#adhan-modal-state').textContent = 'الأذان شغّال';
   $('#adhan-modal').style.display='flex';
-  startAudio(s.src, ()=>{ $('#adhan-modal-state').textContent='تعذر التشغيل'; });
+  startAudio(s.src, ()=>{ $('#adhan-modal-state').textContent='تعذر التشغيل'; }, 0.5);
 }
 function stopModalAudio(){ _playToken++; const a=$('#adhan'); a.pause(); a.currentTime=0; $('#adhan-modal-state').textContent='تم إيقاف الأذان'; }
 function closeAdhanModal(){ stopModalAudio(); $('#adhan-modal').style.display='none'; }
@@ -829,6 +853,70 @@ if(isNativeApp){
     }
   });
 }
+
+
+/* ================= suhoor alarm (Ramadan) ================= */
+const SU_CH = 'suhoor_alarm_v1';
+let suhoor = store.get('suhoor', {on:false, lead:100});
+function fmtLead(m){ const h=Math.floor(m/60), r=m%60; return (h?h+' ساعة':'')+(h&&r?' و ':'')+(r?r+' دقيقة':''); }
+(function(){ const sel=$('#su-lead'); for(let m=45;m<=240;m+=5){ const o=document.createElement('option'); o.value=m; o.textContent=fmtLead(m); sel.appendChild(o);} sel.value=suhoor.lead; })();
+function suAlarmDate(day, fajrHM){ if(!fajrHM) return null; return new Date(new Date(day+'T'+fajrHM+':00').getTime()-suhoor.lead*60000); }
+async function suFajrDays(n){
+  const out=[]; if(!prayerState) return out;
+  for(let i=0;i<n;i++){
+    const d=new Date(Date.now()+i*86400000); const k=dayKey(d); let hm=null;
+    if(k===prayerState.date) hm=prayerState.times.Fajr; else if(k===prayerState.dateNext) hm=prayerState.timesNext.Fajr;
+    else { try{ hm=(await fetchTimings(prayerState.lat,prayerState.lng,prayerState.method,d)).Fajr; }catch(e){} }
+    if(hm) out.push({day:k,hm});
+  }
+  return out;
+}
+function suRefreshUI(){
+  $('#btn-su-toggle').textContent = suhoor.on ? 'إيقاف منبّه السحور' : 'تفعيل منبّه السحور';
+  $('#btn-su-toggle').className = suhoor.on ? 'btn dim' : 'btn';
+  const sub=$('#su-sub'), tm=$('#su-time');
+  if(!prayerState){ tm.textContent='—'; sub.textContent='فعّل الصلاة الأول (اختار الشيخ) عشان نعرف وقت الفجر عندك'; }
+  else {
+    const now=new Date(); let found=null;
+    [[prayerState.date,prayerState.times.Fajr],[prayerState.dateNext,prayerState.timesNext.Fajr]].forEach(([d,hm])=>{ const a=suAlarmDate(d,hm); if(!found && a && a>now) found={a,hm}; });
+    if(found){ const a=found.a; const hm=String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0'); tm.textContent=fmt12(hm); sub.textContent='الفجر '+fmt12(found.hm)+' · قبله بـ '+fmtLead(suhoor.lead)+(suhoor.on?'':' · المنبّه مقفول'); }
+    else { tm.textContent='—'; sub.textContent='بيتحدد بعد موعد الفجر القادم'; }
+  }
+  $('#su-note').textContent = isNativeApp
+    ? 'المنبّه بيرن بصوت المسحراتي على صوت المنبّهات في هاتفك، حتى لو التطبيق مقفول والشاشة مقفولة. ارفع صوت المنبّهات، وافتح التطبيق مرة كل كام يوم عشان يجدّد المواعيد.'
+    : 'المنبّه شغال في تطبيق الأندرويد بس.';
+}
+async function scheduleSuhoor(){
+  try{
+    const cap = window.Capacitor;
+    if(!isNativeApp || !cap.Plugins.LocalNotifications) return;
+    const LN = cap.Plugins.LocalNotifications;
+    const ids=[]; for(let i=0;i<10;i++) ids.push({id:3001+i});
+    try{ await LN.cancel({notifications:ids}); }catch(e){}
+    if(!suhoor.on || !prayerState) return;
+    const perm = await LN.requestPermissions();
+    if(!perm || perm.display!=='granted') return;
+    try{ await cap.Plugins.ThabatNative.createAlarmChannel({id:SU_CH, name:'منبّه السحور', sound:'misaharati'}); }catch(e){}
+    const days = await suFajrDays(7); const notifs=[]; let nid=3001;
+    days.forEach(d=>{ const at=suAlarmDate(d.day,d.hm); if(at && at>new Date()) notifs.push({ id:nid++, title:'ثَبات · السحور 🥁', body:'قوم اتسحّر! الفجر الساعة '+fmt12(d.hm), iconColor:'#e02424', schedule:{ at:at, allowWhileIdle:true }, channelId:SU_CH, autoCancel:true, extra:{suhoor:true} }); });
+    if(notifs.length) await LN.schedule({ notifications: notifs });
+  }catch(e){}
+}
+$('#su-lead').addEventListener('change', ()=>{ suhoor.lead=parseInt($('#su-lead').value,10); store.set('suhoor',suhoor); suRefreshUI(); scheduleSuhoor(); });
+$('#btn-su-toggle').addEventListener('click', async ()=>{
+  if(!prayerState){ toast('فعّل الصلاة الأول عشان نعرف وقت الفجر'); show('s-prayer'); return; }
+  suhoor.on=!suhoor.on; store.set('suhoor',suhoor); suRefreshUI(); await scheduleSuhoor();
+  toast(suhoor.on?'تم تفعيل منبّه السحور ✓':'تم إيقاف المنبّه');
+});
+$('#btn-su-test').addEventListener('click', ()=>{
+  $('#adhan-modal-name').textContent='طبلة المسحراتي'; $('#adhan-modal-state').textContent='النغمة شغّالة'; $('#adhan-modal').style.display='flex';
+  startAudio('audio/misaharati.mp3', ()=>{ $('#adhan-modal-state').textContent='تعذر التشغيل'; }, 0.5);
+});
+document.querySelectorAll('[data-go="s-suhoor"]').forEach(b=>b.addEventListener('click', suRefreshUI));
+if(isNativeApp){
+  setTimeout(()=>{ suRefreshUI(); scheduleSuhoor(); }, 1500);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) scheduleSuhoor(); });
+}else{ suRefreshUI(); }
 
 /* first-run permissions prompt (native APK only) */
 async function maybeShowFirstRunPerms(){
