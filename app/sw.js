@@ -1,5 +1,5 @@
 /* ثَبات - Thabat service worker */
-const CACHE = 'thabat-v3';
+const CACHE = 'thabat-v4';
 const SHELL = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  if (/\/(content|version)\.json$/.test(new URL(e.request.url).pathname)) return;
   const url = new URL(e.request.url);
 
   // Prayer times API: network first, cache fallback

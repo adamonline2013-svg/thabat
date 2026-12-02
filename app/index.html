@@ -722,7 +722,10 @@ function currentSrc(){ const s = SHEIKHS.find(x=>x.id===sheikh); return s? s.src
 const _blobCache = {};
 function loadAudioBlob(src){
   if(_blobCache[src]) return Promise.resolve(_blobCache[src]);
-  return fetch(src).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
+  const getRes = /^https?:/.test(src) && window.caches
+    ? caches.open('thabat-remote').then(cs=>cs.match(src)).then(m=> m || fetch(src).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); caches.open('thabat-remote').then(cs=>cs.put(src, r.clone())).catch(()=>{}); return r; }))
+    : fetch(src).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r; });
+  return getRes.then(r=>r.blob())
     .then(b=>{ const u = URL.createObjectURL(new Blob([b], {type:'audio/mpeg'})); _blobCache[src]=u; return u; });
 }
 let _playToken = 0;
@@ -802,8 +805,13 @@ async function schedulePrayerNotifications(){
     const perm = await LN.requestPermissions();
     if(!perm || perm.display!=='granted') return;
     const s = SHEIKHS.find(x=>x.id===sheikh) || SHEIKHS[0];
-    const channelId = 'adhan_'+s.id;
-    await LN.createChannel({ id:channelId, name:'الأذان - '+s.name, description:'أذان بصوت '+s.name, importance:5, sound:'adhan_'+s.id+'.mp3', vibration:true, visibility:1 });
+    let channelId = 'adhan_'+s.id;
+    if(s.remote){
+      try{ const rr = await cap.Plugins.ThabatNative.syncRemoteSound({id:s.id, name:s.name, url:s.url, v:s.v||1}); channelId = rr.channelId; }
+      catch(e){ channelId = 'adhan_default_fallback'; await LN.createChannel({ id:channelId, name:'الأذان', importance:5, vibration:true, visibility:1 }); }
+    } else {
+      await LN.createChannel({ id:channelId, name:'الأذان - '+s.name, description:'أذان بصوت '+s.name, importance:5, sound:'adhan_'+s.id+'.mp3', vibration:true, visibility:1 });
+    }
     const notifs=[]; let nid=1001;
     const add=(day,hm,ar)=>{ if(!hm) return; const at=new Date(day+'T'+hm+':00');
       if(at>new Date()) notifs.push({ id:nid++, title:'ثَبات · حان الآن وقت صلاة '+ar, body:'تقبل الله طاعتكم · '+s.name, iconColor:'#e02424', schedule:{ at:at, allowWhileIdle:true }, channelId:channelId, extra:{ fullScreen:true, prayer:ar } });
@@ -1052,6 +1060,73 @@ function renderReminders(){
     wrap.appendChild(card);
   });
 }
+/* ===== remote content (sheikhs, reminders, hidden home items) from a small manifest on the app's own site. Sends nothing about the user. ===== */
+const SITE_BASE = 'https://adamonline2013-svg.github.io/thabat/app/';
+const BUNDLED = ['rifaat','mustafa','abdelbaset','minshawi','dosari','mishary'];
+const BUILTIN_SHEIKHS = SHEIKHS.map(x=>Object.assign({},x));
+const BUILTIN_REMINDERS = REMINDERS.map(x=>Object.assign({},x));
+function applyContent(c){
+  const TN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ThabatNative;
+  if(c && Array.isArray(c.sheikhs) && c.sheikhs.length){
+    SHEIKHS.length = 0;
+    c.sheikhs.forEach(x=>SHEIKHS.push(x));
+  } else { SHEIKHS.length = 0; BUILTIN_SHEIKHS.forEach(x=>SHEIKHS.push(x)); }
+  REMINDERS.length = 0;
+  ((c && Array.isArray(c.reminders) && c.reminders.length) ? c.reminders : BUILTIN_REMINDERS).forEach(x=>REMINDERS.push(x));
+  const hide = (c && Array.isArray(c.hide)) ? c.hide : [];
+  document.querySelectorAll('#s-home .opt[data-go]').forEach(b=>{ b.style.display = hide.indexOf(b.getAttribute('data-go'))>=0 ? 'none' : ''; });
+  if(!SHEIKHS.find(x=>x.id===sheikh)){ sheikh = SHEIKHS[0].id; store.set('sheikh', sheikh); }
+}
+function remoteUrl(x){ return SITE_BASE + x.src.replace(/^\.?\//,'') + '?v=' + (x.v||1); }
+async function cacheRemote(url){
+  const cs = await caches.open('thabat-remote');
+  if(await cs.match(url)) return true;
+  const r = await fetch(url, {cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  await cs.put(url, r.clone());
+  return true;
+}
+let _syncing=false;
+async function syncContent(){
+  if(_syncing || !navigator.onLine) return; _syncing=true;
+  try{
+    const r = await fetch(SITE_BASE+'content.json?t='+Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const j = await r.json();
+    if(!j || typeof j.rev!=='number') return;
+    const saved = store.get('content', null);
+    if(saved && saved.rev===j.rev && !saved.partial) return;
+    const TN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ThabatNative;
+    const list = []; let partial=false;
+    for(const x of (j.sheikhs||[])){
+      if(!x || !/^[a-z0-9_]+$/.test(x.id||'') || !x.name || !x.src) continue;
+      if(BUNDLED.indexOf(x.id)>=0){ list.push({id:x.id, name:x.name, desc:x.desc||'', src:'audio/'+x.id+'.mp3'}); continue; }
+      const url = remoteUrl(x);
+      try{ await cacheRemote(url); list.push({id:x.id, name:x.name, desc:x.desc||'', src:url, remote:true, url:url, v:x.v||1}); }
+      catch(e){ partial=true; const old = saved && saved.sheikhs && saved.sheikhs.find(o=>o.id===x.id); if(old) list.push(old); }
+    }
+    const newContent = { rev:j.rev, partial:partial, sheikhs:list.length?list:null, reminders:(Array.isArray(j.reminders)&&j.reminders.length)?j.reminders:null, hide:Array.isArray(j.hide)?j.hide:[] };
+    /* clean up removed remote sheikhs: cached audio and native sounds */
+    const keepUrls = list.filter(x=>x.remote).map(x=>x.url);
+    try{
+      const cs = await caches.open('thabat-remote');
+      for(const k of await cs.keys()){ if(keepUrls.indexOf(k.url)<0) await cs.delete(k); }
+    }catch(e){}
+    if(saved && saved.sheikhs && TN && TN.removeRemoteSound){
+      for(const o of saved.sheikhs){ if(o.remote && !list.find(n=>n.id===o.id)){ try{ await TN.removeRemoteSound({id:o.id}); }catch(e){} } }
+    }
+    store.set('content', newContent);
+    applyContent(newContent);
+    renderSheikhs(); renderReminders();
+    if(isNativeApp){ if(prayerState && sheikh) schedulePrayerNotifications(); scheduleHourlyReminders(); }
+    toast('تم تحديث المحتوى ✓');
+  }catch(e){} finally{ _syncing=false; }
+}
+(function(){ const c = store.get('content', null); if(c) applyContent(c); })();
+setTimeout(syncContent, 2500);
+window.addEventListener('online', ()=>setTimeout(syncContent, 1500));
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncContent(); });
+
 renderSheikhs();
 renderAzkar();
 renderReminders();

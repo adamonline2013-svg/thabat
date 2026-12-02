@@ -1,0 +1,42 @@
+{
+ "rev": 1,
+ "sheikhs": [
+  {
+   "id": "rifaat",
+   "name": "الشيخ محمد رفعت",
+   "desc": "أذان القاهرة الشهير",
+   "src": "audio/rifaat.mp3"
+  },
+  {
+   "id": "mustafa",
+   "name": "الشيخ مصطفى إسماعيل",
+   "desc": "تسجيل نادر من القاهرة",
+   "src": "audio/mustafa.mp3"
+  },
+  {
+   "id": "abdelbaset",
+   "name": "الشيخ عبد الباسط عبد الصمد",
+   "desc": "بصوته المميز",
+   "src": "audio/abdelbaset.mp3"
+  },
+  {
+   "id": "minshawi",
+   "name": "الشيخ محمد صديق المنشاوي",
+   "desc": "أذان بصوت المنشاوي",
+   "src": "audio/minshawi.mp3"
+  },
+  {
+   "id": "dosari",
+   "name": "الشيخ ياسر الدوسري",
+   "desc": "أذان بصوت ياسر الدوسري",
+   "src": "audio/dosari.mp3"
+  },
+  {
+   "id": "mishary",
+   "name": "الشيخ مشاري راشد العفاسي",
+   "desc": "أذان بصوت مشاري العفاسي",
+   "src": "audio/mishary.mp3"
+  }
+ ],
+ "hide": []
+}
