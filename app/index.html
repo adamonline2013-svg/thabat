@@ -280,7 +280,7 @@ footer b{color:var(--red)}
             <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
           </svg>
         </span>
-        <span><h2 style="font-size:19px">التذكيرات</h2><p>أذكار وأحاديث صحيحة بتفتكرك كل ساعة</p></span>
+        <span><h2 style="font-size:19px">التذكيرات</h2><p>أذكار وأحاديث صحيحة بتفتكرك كل 40 دقيقة</p></span>
       </button>
       <button class="opt" data-go="s-suhoor" style="padding:18px 22px">
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
@@ -344,7 +344,7 @@ footer b{color:var(--red)}
   <!-- REMINDERS -->
   <section id="s-reminders" class="screen">
     <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
-    <div class="sechead"><h2>التذكيرات</h2><p>بتتوصلك كل ساعة · أذكار وأحاديث صحيحة بمصادرها</p></div>
+    <div class="sechead"><h2>التذكيرات</h2><p>بتتوصلك كل 40 دقيقة · أذكار وأحاديث صحيحة بمصادرها</p></div>
     <div id="rem-list"></div>
   </section>
 
@@ -437,6 +437,9 @@ const SHEIKHS = [
   { id:'rifaat',    name:'الشيخ محمد رفعت',          desc:'أذان القاهرة الشهير', src:'audio/rifaat.mp3' },
   { id:'mustafa',   name:'الشيخ مصطفى إسماعيل',      desc:'تسجيل نادر من القاهرة', src:'audio/mustafa.mp3' },
   { id:'abdelbaset',name:'الشيخ عبد الباسط عبد الصمد', desc:'بصوته المميز', src:'audio/abdelbaset.mp3' },
+  { id:'minshawi',  name:'الشيخ محمد صديق المنشاوي',  desc:'أذان بصوت المنشاوي', src:'audio/minshawi.mp3' },
+  { id:'dosari',    name:'الشيخ ياسر الدوسري',        desc:'أذان بصوت ياسر الدوسري', src:'audio/dosari.mp3' },
+  { id:'mishary',   name:'الشيخ مشاري راشد العفاسي',  desc:'أذان بصوت مشاري العفاسي', src:'audio/mishary.mp3' },
 ];
 const PRAYERS = [
   {key:'Fajr', ar:'الفجر'}, {key:'Dhuhr', ar:'الظهر'}, {key:'Asr', ar:'العصر'},
@@ -812,10 +815,10 @@ if(!isNativeApp){
   setInterval(()=>{
     const r = REMINDERS[remIdx % REMINDERS.length]; remIdx++; store.set('remIdx', remIdx);
     notify('ثَبات · ذِكر', r.t);
-  }, 60*60*1000);
+  }, 40*60*1000);
 }
 
-/* native hourly reminders (Android APK): next 24 hours, rotating texts, text only */
+/* native reminders every 40 minutes (Android APK): next 72 hours, rotating texts, text only */
 async function scheduleHourlyReminders(){
   try{
     const cap = window.Capacitor;
@@ -824,10 +827,10 @@ async function scheduleHourlyReminders(){
     const perm = await LN.requestPermissions();
     if(!perm || perm.display!=='granted') return;
     await LN.createChannel({ id:'dhikr_hourly2', name:'تذكير بالذكر', importance:4, vibration:true, visibility:1 });
-    const notifs=[]; const base = new Date(); base.setMinutes(0,0,0); base.setHours(base.getHours()+1);
-    for(let i=0;i<24;i++){
+    const notifs=[]; const base = new Date(); base.setSeconds(0,0); base.setTime(base.getTime()+40*60000);
+    for(let i=0;i<108;i++){
       const r = REMINDERS[(remIdx+i) % REMINDERS.length];
-      notifs.push({ id:2000+i, title:'ثَبات · ذِكر', body:r.t, iconColor:'#e02424', schedule:{ at:new Date(base.getTime()+i*3600000), allowWhileIdle:true }, channelId:'dhikr_hourly2' });
+      notifs.push({ id:2000+i, title:'ثَبات · ذِكر', body:r.t, iconColor:'#e02424', schedule:{ at:new Date(base.getTime()+i*40*60000), allowWhileIdle:true }, channelId:'dhikr_hourly2' });
     }
     await LN.schedule({ notifications: notifs });
   }catch(e){}

@@ -1,5 +1,5 @@
 /* ثَبات - Thabat service worker */
-const CACHE = 'thabat-v1';
+const CACHE = 'thabat-v2';
 const SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL = [
   './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png'
 ];
-const AUDIO = ['audio/rifaat.mp3', 'audio/mustafa.mp3', 'audio/abdelbaset.mp3'];
+const AUDIO = ['audio/rifaat.mp3', 'audio/mustafa.mp3', 'audio/abdelbaset.mp3', 'audio/minshawi.mp3', 'audio/dosari.mp3', 'audio/mishary.mp3', 'audio/misaharati.mp3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
