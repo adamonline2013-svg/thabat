@@ -12,10 +12,10 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Cairo';src:url('fonts/Cairo.ttf') format('truetype');font-weight:200 1000;font-display:swap}
+@font-face{font-family:'Amiri';src:url('fonts/Amiri-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Amiri';src:url('fonts/Amiri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 @font-face{font-family:'Marhey';src:url('fonts/Marhey.ttf') format('truetype-variations');font-weight:300 700;font-display:swap}
 :root{
   --bg:#070707; --bg2:#0e0e0e; --card:#121212; --line:#242424; --bg-rgb:7 7 7;
@@ -387,7 +387,12 @@ footer b{color:var(--red)}
       </div>
       <div id="sheikh-list"></div>
       <button class="btn" id="btn-activate">تأكيد وتفعيل الأذان</button>
-      <p class="note">هنحدد موقعك تلقائياً عشان نجيب مواقيت منطقتك بدقة.<br>مواقيت السعودية بطريقة أم القرى، ومصر بالهيئة المصرية العامة للمساحة.</p>
+      <button class="btn" id="btn-city" style="margin-top:10px;background:transparent;border:1px solid var(--line);color:inherit">أو اختار مدينتك يدوي</button>
+      <div id="city-box" class="hidden" style="margin-top:12px">
+        <input id="city-q" type="search" placeholder="ابحث عن مدينتك..." autocomplete="off" style="width:100%;box-sizing:border-box;padding:14px 16px;margin-bottom:12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px">
+        <div id="city-res"></div>
+      </div>
+      <p class="note">موقعك بيتحدد من الـGPS وبيتحسب على جهازك بس، ومفيش أي حاجة عنك بتتبعت لأي حد.<br>مواقيت السعودية بطريقة أم القرى، ومصر بالهيئة المصرية العامة للمساحة.</p>
       <p class="err hidden" id="p-err"></p>
     </div>
 
@@ -668,41 +673,19 @@ function methodForCountry(cc){
   return {m:3, label:'رابطة العالم الإسلامي'};
 }
 
+/* ===== on-device location: nothing is sent anywhere. City names come from a small bundled table. ===== */
+const CITY_DATA = "القاهرة|30.04|31.24|EG;الجيزة|30.01|31.21|EG;الإسكندرية|31.20|29.92|EG;بورسعيد|31.27|32.30|EG;السويس|29.97|32.55|EG;الإسماعيلية|30.60|32.27|EG;طنطا|30.79|31.00|EG;المنصورة|31.04|31.38|EG;الزقازيق|30.59|31.50|EG;دمنهور|31.04|30.47|EG;بنها|30.47|31.18|EG;شبين الكوم|30.56|31.01|EG;كفر الشيخ|31.11|30.94|EG;دمياط|31.42|31.82|EG;الفيوم|29.31|30.84|EG;بني سويف|29.07|31.10|EG;المنيا|28.11|30.75|EG;أسيوط|27.18|31.18|EG;سوهاج|26.56|31.70|EG;قنا|26.16|32.72|EG;الأقصر|25.69|32.64|EG;أسوان|24.09|32.90|EG;الغردقة|27.26|33.81|EG;شرم الشيخ|27.91|34.33|EG;مرسى مطروح|31.35|27.25|EG;العريش|31.13|33.80|EG;الطور|28.24|33.62|EG;6 أكتوبر|29.93|30.93|EG;العاشر من رمضان|30.29|31.75|EG;الخارجة|25.44|30.55|EG;الرياض|24.71|46.68|SA;جدة|21.54|39.17|SA;مكة المكرمة|21.42|39.83|SA;المدينة المنورة|24.47|39.61|SA;الدمام|26.43|50.10|SA;الخبر|26.28|50.21|SA;الطائف|21.27|40.42|SA;تبوك|28.38|36.57|SA;بريدة|26.33|43.97|SA;أبها|18.22|42.51|SA;خميس مشيط|18.31|42.73|SA;حائل|27.52|41.70|SA;نجران|17.49|44.13|SA;جازان|16.89|42.55|SA;ينبع|24.09|38.06|SA;الجبيل|27.01|49.66|SA;الأحساء|25.38|49.59|SA;عرعر|30.98|41.02|SA;سكاكا|29.97|40.21|SA;الباحة|20.01|41.47|SA;القريات|31.33|37.34|SA;الخرج|24.15|47.31|SA;القطيف|26.56|50.01|SA;الكويت|29.38|47.99|KW;المنامة|26.23|50.59|BH;الدوحة|25.29|51.53|QA;أبو ظبي|24.45|54.38|AE;دبي|25.20|55.27|AE;الشارقة|25.35|55.42|AE;مسقط|23.59|58.41|OM;صلالة|17.02|54.09|OM;صنعاء|15.37|44.19|YE;عدن|12.78|45.04|YE;عمّان|31.95|35.93|JO;القدس|31.77|35.21|PS;غزة|31.50|34.47|PS;رام الله|31.90|35.20|PS;بيروت|33.89|35.50|LB;دمشق|33.51|36.29|SY;حلب|36.20|37.16|SY;بغداد|33.31|44.37|IQ;البصرة|30.51|47.78|IQ;الموصل|36.34|43.13|IQ;أربيل|36.19|44.01|IQ;طرابلس|32.89|13.19|LY;بنغازي|32.12|20.07|LY;تونس|36.81|10.18|TN;الجزائر|36.75|3.06|DZ;وهران|35.70|-0.63|DZ;الرباط|34.02|-6.84|MA;الدار البيضاء|33.57|-7.59|MA;مراكش|31.63|-8.01|MA;فاس|34.03|-5.00|MA;نواكشوط|18.08|-15.98|MR;الخرطوم|15.50|32.56|SD;جيبوتي|11.59|43.15|DJ;مقديشو|2.05|45.32|SO;إسطنبول|41.01|28.98|TR;أنقرة|39.93|32.86|TR;طهران|35.69|51.39|IR;كابول|34.53|69.17|AF;إسلام آباد|33.68|73.05|PK;كراتشي|24.86|67.01|PK;لاهور|31.55|74.34|PK;دكا|23.81|90.41|BD;دلهي|28.61|77.21|IN;مومباي|19.08|72.88|IN;جاكرتا|-6.21|106.85|ID;كوالالمبور|3.14|101.69|MY;سنغافورة|1.35|103.82|SG;لندن|51.51|-0.13|GB;باريس|48.86|2.35|FR;برلين|52.52|13.40|DE;مدريد|40.42|-3.70|ES;روما|41.90|12.50|IT;أمستردام|52.37|4.90|NL;بروكسل|50.85|4.35|BE;ستوكهولم|59.33|18.07|SE;موسكو|55.76|37.62|RU;نيويورك|40.71|-74.01|US;واشنطن|38.91|-77.04|US;شيكاغو|41.88|-87.63|US;لوس أنجلوس|34.05|-118.24|US;هيوستن|29.76|-95.37|US;تورنتو|43.65|-79.38|CA;مونتريال|45.50|-73.57|CA;سيدني|-33.87|151.21|AU;ملبورن|-37.81|144.96|AU;جوهانسبرج|-26.20|28.05|ZA;كيب تاون|-33.92|18.42|ZA;لاغوس|6.52|3.38|NG;نيروبي|-1.29|36.82|KE;أديس أبابا|9.03|38.74|ET";
+const CITIES = CITY_DATA.split(';').map(x=>{ const a=x.split('|'); return {n:a[0], lat:+a[1], lng:+a[2], cc:a[3]}; });
+function hav(a,b,c,d){ const R=6371, r=Math.PI/180, dLa=(c-a)*r, dLo=(d-b)*r; const x=Math.sin(dLa/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
+function nearestCity(lat,lng){ let best=null, bd=1e9; CITIES.forEach(c=>{ const d=hav(lat,lng,c.lat,c.lng); if(d<bd){ bd=d; best=c; } }); return {c:best, d:bd}; }
+function labelFor(lat,lng){ const n=nearestCity(lat,lng); if(n.d<=40) return n.c.n; if(n.d<=250) return 'قرب '+n.c.n; return 'إحداثيات '+lat.toFixed(2)+'، '+lng.toFixed(2); }
+function ccFor(lat,lng){ const n=nearestCity(lat,lng); return n.d<=300 ? n.c.cc : guessCountry(lat,lng); }
+function getFix(opts){ return new Promise(res=>{ if(!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}), ()=>res(null), opts); }); }
 async function detectLocation(){
-  // 1) GPS
-  const gps = await new Promise(res=>{
-    if(!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(
-      p=> res({lat:p.coords.latitude, lng:p.coords.longitude, via:'gps'}),
-      ()=> res(null), {timeout:9000, maximumAge:600000});
-  });
-  if(gps){
-    try{
-      const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+gps.lat+'&longitude='+gps.lng+'&localityLanguage=ar');
-      const g = await r.json();
-      const city = g.city || g.locality || g.principalSubdivision || '';
-      const country = g.countryName || '';
-      return { lat:gps.lat, lng:gps.lng, cc:g.countryCode, label: city && country ? city+'، '+country : (country||city||'موقعك الحالي') };
-    }catch(e){
-      return { lat:gps.lat, lng:gps.lng, cc:'', label:'موقعك الحالي' };
-    }
-  }
-  // 2) IP fallback (two providers)
-  try{
-    const r = await fetch('https://ipapi.co/json/');
-    const j = await r.json();
-    if(j && j.latitude!=null){
-      const label = [j.city, j.country_name].filter(Boolean).join('، ');
-      return { lat:j.latitude, lng:j.longitude, cc:j.country_code, label: label || 'موقعك التقريبي' };
-    }
-  }catch(e){}
-  const r2 = await fetch('https://ipwho.is/');
-  const j2 = await r2.json();
-  if(!j2 || j2.success!==true) throw new Error('ip geo failed');
-  const label2 = [j2.city, j2.country].filter(Boolean).join('، ');
-  return { lat:j2.latitude, lng:j2.longitude, cc:j2.country_code, label: label2 || 'موقعك التقريبي' };
+  const g = await getFix({timeout:12000, maximumAge:120000, enableHighAccuracy:false});
+  if(!g) throw new Error('no gps');
+  return { lat:g.lat, lng:g.lng, cc:ccFor(g.lat,g.lng), label:labelFor(g.lat,g.lng) };
 }
-
 function parseHM(s){ const m = /^(\d{1,2}):(\d{2})/.exec(s||''); return m ? m[1].padStart(2,'0')+':'+m[2] : null; }
 
 /* on-device prayer times (used when there is no internet). Standard astronomical formulas. */
@@ -728,51 +711,70 @@ function calcTimings(lat,lng,method,dateObj){
   for(const k in t){ let v=Math.round(((t[k]%24)+24)%24*60); const h=Math.floor(v/60)%24, mi=v%60; out[k]=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'); }
   return out;
 }
-async function fetchTimings(lat,lng,method,dateObj){
-  try{ return await fetchTimingsNet(lat,lng,method,dateObj); }
-  catch(e){ return calcTimings(lat,lng,method,dateObj); }
-}
-async function fetchTimingsNet(lat,lng,method,dateObj){
-  const dd = String(dateObj.getDate()).padStart(2,'0');
-  const mm = String(dateObj.getMonth()+1).padStart(2,'0');
-  const yy = dateObj.getFullYear();
-  const u = 'https://api.aladhan.com/v1/timings/'+dd+'-'+mm+'-'+yy+'?latitude='+lat+'&longitude='+lng+'&method='+method;
-  const ac = new AbortController(); const to = setTimeout(()=>ac.abort(), 8000);
-  let j; try{ const r = await fetch(u,{signal:ac.signal}); j = await r.json(); } finally { clearTimeout(to); }
-  if(!j || j.code!==200) throw new Error('timings failed');
-  const out = {};
-  PRAYERS.forEach(p=>{ out[p.key] = parseHM(j.data.timings[p.key]); });
-  return out;
-}
+function fetchTimings(lat,lng,method,dateObj){ return calcTimings(lat,lng,method,dateObj); }
 
 function dayKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
+function buildState(loc, manual){
+  const mm = methodForCountry(loc.cc || guessCountry(loc.lat,loc.lng));
+  const today = new Date(), tomorrow = new Date(Date.now()+86400000);
+  return { lat:loc.lat, lng:loc.lng, label:loc.label, method:mm.m, methodLabel:mm.label, manual:!!manual,
+    date: dayKey(today), times:calcTimings(loc.lat,loc.lng,mm.m,today), dateNext: dayKey(tomorrow), timesNext:calcTimings(loc.lat,loc.lng,mm.m,tomorrow) };
+}
+function applyLoc(loc, manual){
+  prayerState = buildState(loc, manual);
+  store.set('prayer', prayerState);
+  renderActive();
+  schedulePrayerNotifications();
+  scheduleHourlyReminders();
+  if(typeof qiblaSetPos==='function' && Q && Q.active) qiblaSetPos(prayerState.lat, prayerState.lng, prayerState.label);
+}
 async function activate(){
   const err = $('#p-err'); err.classList.add('hidden');
   if(!sheikh){ err.textContent='اختار الشيخ الأول'; err.classList.remove('hidden'); return; }
   $('#p-choose').classList.add('hidden'); $('#p-loading').classList.remove('hidden');
   try{
     const loc = await detectLocation();
-    const mm = methodForCountry(loc.cc || guessCountry(loc.lat,loc.lng));
-    const today = new Date();
-    const tomorrow = new Date(Date.now()+86400000);
-    const [t0, t1] = await Promise.all([
-      fetchTimings(loc.lat, loc.lng, mm.m, today),
-      fetchTimings(loc.lat, loc.lng, mm.m, tomorrow),
-    ]);
-    prayerState = { lat:loc.lat, lng:loc.lng, label:loc.label, method:mm.m, methodLabel:mm.label,
-      date: dayKey(today), times:t0, dateNext: dayKey(tomorrow), timesNext:t1 };
-    store.set('prayer', prayerState);
+    applyLoc(loc, false);
     askNotifications();
-    renderActive();
-    schedulePrayerNotifications();
-    scheduleHourlyReminders();
   }catch(e){
     $('#p-loading').classList.add('hidden'); $('#p-choose').classList.remove('hidden');
-    err.textContent = 'مقدرناش نحدد موقعك أو نجيب المواقيت. اتأكد من الإنترنت وسماح الموقع، وجرب تاني.';
-    err.classList.remove('hidden');
+    err.textContent = 'مقدرناش نجيب موقعك من الـGPS. فعّل الموقع وجرب تاني، أو اختار مدينتك يدوي من تحت.';
+    err.classList.remove('hidden'); openCityBox();
   }
 }
+/* manual city picker (fallback when GPS is denied) */
+function openCityBox(){ $('#city-box').classList.remove('hidden'); renderCities(); }
+function renderCities(){
+  const q = norm($('#city-q').value); const res = $('#city-res'); res.innerHTML='';
+  const list = CITIES.filter(c=>!q || norm(c.n).replace(/ /g,'').indexOf(q.replace(/ /g,''))>=0).slice(0,40);
+  if(!list.length){ res.innerHTML='<p class="note" style="text-align:center">مدينتك مش في القايمة، فعّل الـGPS</p>'; return; }
+  list.forEach(c=>{
+    const b=document.createElement('button'); b.className='sheikh'; b.style.margin='0 0 8px 0'; b.style.width='100%';
+    b.innerHTML='<span class="dot"></span><span>'+c.n+'</span>';
+    b.addEventListener('click', async ()=>{
+      if(!sheikh){ const e=$('#p-err'); e.textContent='اختار الشيخ الأول'; e.classList.remove('hidden'); return; }
+      applyLoc({lat:c.lat,lng:c.lng,cc:c.cc,label:c.n}, true); askNotifications();
+    });
+    res.appendChild(b);
+  });
+}
+$('#btn-city').addEventListener('click', openCityBox);
+$('#city-q').addEventListener('input', renderCities);
+/* follow the user: refresh the GPS fix on open / resume / every 15 min while open; no background tracking */
+let _lastLocCheck=0;
+async function refreshLocation(force){
+  if(!prayerState || typeof prayerState.lat!=='number' || prayerState.manual) return;
+  const now=Date.now(); if(!force && now-_lastLocCheck<10*60000) return; _lastLocCheck=now;
+  const g = await getFix({timeout:15000, maximumAge:300000, enableHighAccuracy:false});
+  if(!g) return;
+  if(hav(prayerState.lat,prayerState.lng,g.lat,g.lng) < 5) return;
+  applyLoc({lat:g.lat,lng:g.lng,cc:ccFor(g.lat,g.lng),label:labelFor(g.lat,g.lng)}, false);
+  toast('اتحدّث موقعك: '+prayerState.label+' · المواقيت والقبلة اتحسبوا من جديد');
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshLocation(false); });
+setInterval(()=>{ if(!document.hidden) refreshLocation(false); }, 15*60000);
+setTimeout(()=>refreshLocation(true), 2000);
 
 function nextPrayer(){
   if(!prayerState) return null;
@@ -792,15 +794,11 @@ function nextPrayer(){
   return null;
 }
 
-async function refreshTimings(){
+function refreshTimings(){
   try{
     const today = new Date(), tomorrow = new Date(Date.now()+86400000);
-    const [t0,t1] = await Promise.all([
-      fetchTimings(prayerState.lat, prayerState.lng, prayerState.method, today),
-      fetchTimings(prayerState.lat, prayerState.lng, prayerState.method, tomorrow),
-    ]);
-    prayerState.date = dayKey(today); prayerState.times = t0;
-    prayerState.dateNext = dayKey(tomorrow); prayerState.timesNext = t1;
+    prayerState.times = calcTimings(prayerState.lat, prayerState.lng, prayerState.method, today); prayerState.date = dayKey(today);
+    prayerState.timesNext = calcTimings(prayerState.lat, prayerState.lng, prayerState.method, tomorrow); prayerState.dateNext = dayKey(tomorrow);
     store.set('prayer', prayerState);
   }catch(e){}
 }
@@ -957,8 +955,8 @@ async function schedulePrayerNotifications(){
     const add=(day,hm,ar)=>{ if(!hm) return; const at=new Date(day+'T'+hm+':00');
       if(at>new Date()) notifs.push({ id:nid++, title:'ثَبات · حان الآن وقت صلاة '+ar, body:'تقبل الله طاعتكم · '+s.name, iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:channelId, extra:{ fullScreen:true, prayer:ar } });
     };
-    PRAYERS.forEach(p=> add(prayerState.date, prayerState.times[p.key], p.ar));
-    PRAYERS.forEach(p=> add(prayerState.dateNext, prayerState.timesNext[p.key], p.ar));
+    for(let i=0;i<7;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt); const dk=dayKey(dt);
+      PRAYERS.forEach(p=> add(dk, tt[p.key], p.ar)); }
     if(notifs.length) await LN.schedule({ notifications: notifs });
   }catch(e){}
 }
