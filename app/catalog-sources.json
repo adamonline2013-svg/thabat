@@ -1,0 +1,282 @@
+[
+ {
+  "id": "c_hosary",
+  "file": "hosary",
+  "name": "الشيخ محمود خليل الحصري",
+  "desc": "أذان القاهرة",
+  "islamweb": "https://audio.islamweb.net/audio/info/122667"
+ },
+ {
+  "id": "c_shuaisha",
+  "file": "shuaisha",
+  "name": "الشيخ أبو العينين شعيشع",
+  "desc": "أذان القاهرة",
+  "islamweb": "https://audio.islamweb.net/audio/info/122662"
+ },
+ {
+  "id": "c_neana",
+  "file": "neana",
+  "name": "الشيخ أحمد نعينع",
+  "desc": "أذان القاهرة",
+  "islamweb": "https://audio.islamweb.net/audio/info/122663"
+ },
+ {
+  "id": "c_banna",
+  "file": "banna",
+  "name": "الشيخ محمود علي البنا",
+  "desc": "أذان القاهرة",
+  "islamweb": "https://audio.islamweb.net/audio/info/122666"
+ },
+ {
+  "id": "c_alalbani",
+  "file": "alalbani",
+  "name": "الشيخ محمد ناصر الدين الألباني",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/319069"
+ },
+ {
+  "id": "c_mulla",
+  "file": "mulla",
+  "name": "الشيخ علي أحمد ملا",
+  "desc": "أذان الحرم المكي",
+  "islamweb": "https://audio.islamweb.net/audio/info/1"
+ },
+ {
+  "id": "c_faida",
+  "file": "faida",
+  "name": "الشيخ نايف صالح فيدة",
+  "desc": "أذان الحرم المكي",
+  "islamweb": "https://audio.islamweb.net/audio/info/85149"
+ },
+ {
+  "id": "c_hadrawi",
+  "file": "hadrawi",
+  "name": "الشيخ فاروق عبدالرحمن حضراوي",
+  "desc": "أذان الحرم المكي",
+  "islamweb": "https://audio.islamweb.net/audio/info/85173"
+ },
+ {
+  "id": "c_ramal",
+  "file": "ramal",
+  "name": "الشيخ محمد خليل رمل",
+  "desc": "أذان الحرم المكي",
+  "islamweb": "https://audio.islamweb.net/audio/info/4"
+ },
+ {
+  "id": "c_bukhari",
+  "file": "bukhari",
+  "name": "الشيخ عصام البخاري",
+  "desc": "أذان الحرم المدني",
+  "islamweb": "https://audio.islamweb.net/audio/info/5"
+ },
+ {
+  "id": "c_saad",
+  "file": "saad",
+  "name": "الشيخ محمد رمضان سعد",
+  "desc": "أذان المسجد الحرام",
+  "islamweb": "https://audio.islamweb.net/audio/info/426698"
+ },
+ {
+  "id": "c_dagriri",
+  "file": "dagriri",
+  "name": "الشيخ حمد الدغريري",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/420728"
+ },
+ {
+  "id": "c_qatami",
+  "file": "qatami",
+  "name": "الشيخ ناصر القطامي",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/317311"
+ },
+ {
+  "id": "c_quzabri",
+  "file": "quzabri",
+  "name": "الشيخ عمر القزابري",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/283864"
+ },
+ {
+  "id": "c_zahrani",
+  "file": "zahrani",
+  "name": "الشيخ منصور الزهراني",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/425360"
+ },
+ {
+  "id": "c_kassab",
+  "file": "kassab",
+  "name": "الشيخ عبدالرحمن كساب",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/404292"
+ },
+ {
+  "id": "c_ammadi",
+  "file": "ammadi",
+  "name": "الشيخ أحمد العمادي (قطر)",
+  "desc": "أذان قطر",
+  "islamweb": "https://audio.islamweb.net/audio/info/283635"
+ },
+ {
+  "id": "c_tokhi",
+  "file": "tokhi",
+  "name": "الشيخ محمود الطوخي",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/285050"
+ },
+ {
+  "id": "c_gado",
+  "file": "gado",
+  "name": "الشيخ بديع جادو",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/406777"
+ },
+ {
+  "id": "c_hajjar",
+  "file": "hajjar",
+  "name": "الشيخ حمزة المجالي",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/458122"
+ },
+ {
+  "id": "c_kobara",
+  "file": "kobara",
+  "name": "الشيخ محمد صلاح الدين كبارة",
+  "desc": "أذان الحجازي",
+  "islamweb": "https://audio.islamweb.net/audio/info/320767"
+ },
+ {
+  "id": "c_alabd",
+  "file": "alabd",
+  "name": "الشيخ ناصر العبد",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/349248"
+ },
+ {
+  "id": "c_sharqawi",
+  "file": "sharqawi",
+  "name": "الشيخ أدهم الشرقاوي",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/457296"
+ },
+ {
+  "id": "c_ahmedjalal",
+  "file": "ahmedjalal",
+  "name": "الشيخ أحمد جلال يحيى",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/673506"
+ },
+ {
+  "id": "c_tarekfathy",
+  "file": "tarekfathy",
+  "name": "الشيخ طارق فتحي أحمد",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/349515"
+ },
+ {
+  "id": "c_hishamkhalil",
+  "file": "hishamkhalil",
+  "name": "الدكتور هشام خليل",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/400105"
+ },
+ {
+  "id": "c_mahmoudnajjar",
+  "file": "mahmoudnajjar",
+  "name": "الشيخ محمود مصطفى النجار",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/403801"
+ },
+ {
+  "id": "c_faresabdelghani",
+  "file": "faresabdelghani",
+  "name": "الشيخ فارس عبدالغني",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/408049"
+ },
+ {
+  "id": "c_abdelhakim",
+  "file": "abdelhakim",
+  "name": "الشيخ محمد عبدالحكيم",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/425332"
+ },
+ {
+  "id": "c_fathyhantour",
+  "file": "fathyhantour",
+  "name": "الشيخ محمد فتحي حنتور",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/427317"
+ },
+ {
+  "id": "c_amrsobhy",
+  "file": "amrsobhy",
+  "name": "الشيخ عمرو صبحي",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/428132"
+ },
+ {
+  "id": "c_sayedmuslim",
+  "file": "sayedmuslim",
+  "name": "الشيخ السيد مسلم",
+  "desc": "أذان الفجر",
+  "islamweb": "https://audio.islamweb.net/audio/info/428133"
+ },
+ {
+  "id": "c_mokhtarhafez",
+  "file": "mokhtarhafez",
+  "name": "الشيخ مختار عبدالحميد حافظ",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/319696"
+ },
+ {
+  "id": "c_shahawy",
+  "file": "shahawy",
+  "name": "الشيخ محمد حسين الشهاوي",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/451325"
+ },
+ {
+  "id": "c_saidmaher",
+  "file": "saidmaher",
+  "name": "الشيخ محمد السعيد ماهر",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/283980"
+ },
+ {
+  "id": "c_kamalmarouch",
+  "file": "kamalmarouch",
+  "name": "الشيخ كمال المروش",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/433934"
+ },
+ {
+  "id": "c_haddad",
+  "file": "haddad",
+  "name": "الشيخ أحمد الحداد",
+  "desc": "أذان",
+  "islamweb": "https://audio.islamweb.net/audio/info/402521"
+ },
+ {
+  "id": "c_abdelmoneim",
+  "file": "abdelmoneim",
+  "name": "الشيخ عبدالمنعم عبدالمبدئ",
+  "desc": "أذان الفجر",
+  "islamweb": "https://audio.islamweb.net/audio/info/321007"
+ },
+ {
+  "id": "c_salahalalfy",
+  "file": "salahalalfy",
+  "name": "الشيخ صلاح الألفي",
+  "desc": "أذان الفجر",
+  "islamweb": "https://audio.islamweb.net/audio/info/665896"
+ },
+ {
+  "id": "c_hosarysh",
+  "file": "hosarysh",
+  "name": "الشيخ ياسر عبد الله الحوري (قطر)",
+  "desc": "أذان قطر",
+  "islamweb": "https://audio.islamweb.net/audio/info/453573"
+ }
+]
