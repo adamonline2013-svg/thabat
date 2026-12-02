@@ -693,6 +693,9 @@ function loadAudioBlob(src){
     .then(b=>{ const u = URL.createObjectURL(new Blob([b], {type:'audio/mpeg'})); _blobCache[src]=u; return u; });
 }
 let _playToken = 0;
+/* preload all adhan files into memory so a tap starts instantly */
+function preloadAdhan(){ SHEIKHS.reduce((p,x)=>p.then(()=>loadAudioBlob(x.src)).catch(()=>{}), Promise.resolve()); }
+setTimeout(preloadAdhan, 300);
 function startAudio(src, onFail){
   const a = $('#adhan'); const tok = ++_playToken;
   a.pause();
