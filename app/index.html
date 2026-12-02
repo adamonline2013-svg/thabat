@@ -301,6 +301,12 @@ footer b{color:var(--red)}
         </span>
         <span><h2>الأذكار</h2><p>أذكار الصباح والمساء وبعد الصلاة مع عدّاد</p></span>
       </button>
+      <button class="opt" id="btn-update" style="padding:16px 22px;display:none">
+        <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+        </span>
+        <span><h2 style="font-size:19px" id="upd-title">التحديث</h2><p id="upd-sub">بتشوف لو في نسخة أحدث</p></span>
+      </button>
     </div>
   </section>
 
@@ -811,6 +817,47 @@ async function schedulePrayerNotifications(){
 /* periodic dhikr reminders while app is open (PWA only; the APK schedules natively) */
 let remIdx = store.get('remIdx', 0);
 const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications);
+/* in-app update (Android APK only). Checks one small version file on the app's own site; sends nothing about the user. */
+(function(){
+  const cap = window.Capacitor; const TN = cap && cap.Plugins && cap.Plugins.ThabatNative;
+  if(!isNativeApp || !TN) return;
+  const btn=$('#btn-update'), ttl=$('#upd-title'), sub=$('#upd-sub');
+  const VURL='https://adamonline2013-svg.github.io/thabat/app/version.json';
+  let state='idle', have=0, newName='';
+  btn.style.display='flex';
+  function set(t,s){ ttl.textContent=t; sub.textContent=s; }
+  if(TN.addListener) TN.addListener('updateProgress', e=>{ if(state==='dl') set('بنزّل التحديث...', e.pct+'٪'); });
+  async function check(manual){
+    try{
+      state='check'; set('التحديث','بشوف لو في نسخة أحدث...');
+      const v = await TN.getAppVersion(); have = v.code;
+      const r = await fetch(VURL+'?t='+Date.now(), {cache:'no-store'});
+      if(!r.ok) throw new Error('x');
+      const j = await r.json();
+      if(j.versionCode > have){ state='avail'; newName=j.versionName||''; set('في تحديث جديد '+newName, 'اضغط هنا لتحديث التطبيق'); if(!manual) toast('في تحديث جديد للتطبيق'); }
+      else { state='idle'; set('التطبيق محدّث ✓','النسخة '+(v.name||'')+' · اضغط للتأكد من جديد'); }
+    }catch(e){ state='idle'; set('التحديث', manual?'مفيش إنترنت أو تعذر الفحص · اضغط للمحاولة تاني':'اضغط لفحص التحديثات'); }
+  }
+  async function install(){
+    try{ await TN.installUpdate(); set('التثبيت','وافق على رسالة التثبيت اللي ظهرت'); }
+    catch(e){
+      if(String((e&&e.message)||e).indexOf('NEED_PERMISSION')>=0){ state='ready'; set('محتاج إذن التثبيت','فعّل "السماح" للتطبيق ده، ارجع واضغط هنا'); toast('فعّل السماح بالتثبيت من الشاشة اللي فتحت وارجع', 6000); }
+      else { state='avail'; set('تعذر التثبيت','اضغط للمحاولة تاني'); }
+    }
+  }
+  btn.addEventListener('click', async ()=>{
+    if(state==='check'||state==='dl') return;
+    if(state==='idle') return check(true);
+    if(state==='ready') return install();
+    if(state==='avail'){
+      state='dl'; set('بنزّل التحديث...','0٪');
+      try{ await TN.downloadUpdate(); state='ready'; set('التحديث جاهز','جاري فتح التثبيت...'); await install(); }
+      catch(e){ state='avail'; set('فشل التنزيل','اضغط للمحاولة تاني · اتأكد من الإنترنت'); }
+    }
+  });
+  setTimeout(()=>check(false), 4000);
+})();
+
 if(!isNativeApp){
   setInterval(()=>{
     const r = REMINDERS[remIdx % REMINDERS.length]; remIdx++; store.set('remIdx', remIdx);
