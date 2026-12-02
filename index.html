@@ -27,5 +27,10 @@ footer b{color:#e02424}
 <a class="dl" href="Thabat.apk" download="Thabat.apk">تنزيل</a>
 <div class="note">Android · بعد التنزيل افتح الملف واسمح بالتثبيت</div>
 <footer>تطوير: <b>آدم</b></footer>
+<script>
+document.querySelector('a.dl').addEventListener('click',function(){
+  try{ fetch('https://abacus.jasoncameron.dev/hit/thabat-dl-5440d11b453a/download',{mode:'no-cors',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(function(){}); }catch(e){}
+});
+</script>
 </body>
 </html>
