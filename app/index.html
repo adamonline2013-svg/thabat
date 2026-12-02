@@ -365,6 +365,14 @@ footer b{color:var(--red)}
 
 <footer>تطوير: <b>آدم</b></footer>
 
+<div id="adhan-modal" style="display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:24px">
+  <div style="background:#141414;border:1px solid #2a2a2a;border-radius:22px;padding:28px 22px;width:100%;max-width:340px;text-align:center">
+    <div style="font-size:42px;margin-bottom:8px">🔊</div>
+    <div id="adhan-modal-state" style="color:#e02424;font-weight:800;font-size:19px;margin-bottom:6px">الأذان شغّال</div>
+    <div id="adhan-modal-name" style="color:#f6f6f6;font-size:15px;margin-bottom:20px"></div>
+    <div style="display:flex;gap:10px"><button class="btn ghost" id="btn-modal-stop" style="margin:0;flex:1">⏹ وقف</button><button class="btn" id="btn-modal-done" style="margin:0;flex:1">تم</button></div>
+  </div>
+</div>
 <audio id="adhan" preload="auto"></audio>
 
 <!-- ADHAN FULLSCREEN -->
@@ -506,11 +514,15 @@ let adhanPlayedFor = store.get('adhanPlayedFor', '');
 function renderSheikhs(){
   const list = $('#sheikh-list'); list.innerHTML='';
   SHEIKHS.forEach(s=>{
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;align-items:stretch;margin-bottom:10px';
     const b = document.createElement('button');
     b.className = 'sheikh' + (sheikh===s.id ? ' sel':'');
+    b.style.flex='1'; b.style.margin='0';
     b.innerHTML = '<span class="dot"></span><span>'+s.name+'<small>'+s.desc+'</small></span>';
-    b.addEventListener('click', ()=>{ sheikh=s.id; store.set('sheikh', s.id); renderSheikhs(); });
-    list.appendChild(b);
+    b.addEventListener('click', ()=>{ sheikh=s.id; store.set('sheikh', s.id); renderSheikhs(); openSheikhModal(s.id); });
+    row.appendChild(b);
+    list.appendChild(row);
   });
 }
 
@@ -674,15 +686,40 @@ function tick(){
 setInterval(tick, 1000);
 
 function currentSrc(){ const s = SHEIKHS.find(x=>x.id===sheikh); return s? s.src : SHEIKHS[0].src; }
+const _blobCache = {};
+function loadAudioBlob(src){
+  if(_blobCache[src]) return Promise.resolve(_blobCache[src]);
+  return fetch(src).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); })
+    .then(b=>{ const u = URL.createObjectURL(new Blob([b], {type:'audio/mpeg'})); _blobCache[src]=u; return u; });
+}
+let _playToken = 0;
+function startAudio(src, onFail){
+  const a = $('#adhan'); const tok = ++_playToken;
+  a.pause();
+  return loadAudioBlob(src).then(u=>{
+    if(tok!==_playToken) return;
+    a.src = u; a.volume = 1; a.muted = false; a.currentTime = 0;
+    return a.play();
+  }).catch(e=>{ if(tok===_playToken){ if(onFail) onFail(e); toast('تعذر تشغيل الصوت: '+(e&&e.message?e.message:e), 5000); } });
+}
 function playAdhan(prayerName){
-  const a = $('#adhan'); a.src = currentSrc(); a.currentTime = 0;
-  a.play().catch(()=> toast('اضغط "تجربة الأذان" مرة عشان المتصفح يسمح بالصوت'));
+  startAudio(currentSrc(), ()=>{ $('#adhan-screen').style.display='none'; });
   $('#adhan-title').textContent = prayerName ? ('أذان '+prayerName) : 'الأذان';
   $('#adhan-screen').style.display = 'flex';
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
 }
+/* tap a sheikh: centered popup, adhan starts automatically */
+function openSheikhModal(id){
+  const s = SHEIKHS.find(x=>x.id===id); if(!s) return;
+  $('#adhan-modal-name').textContent = s.name;
+  $('#adhan-modal-state').textContent = 'الأذان شغّال';
+  $('#adhan-modal').style.display='flex';
+  startAudio(s.src, ()=>{ $('#adhan-modal-state').textContent='تعذر التشغيل'; });
+}
+function stopModalAudio(){ _playToken++; const a=$('#adhan'); a.pause(); a.currentTime=0; $('#adhan-modal-state').textContent='تم إيقاف الأذان'; }
+function closeAdhanModal(){ stopModalAudio(); $('#adhan-modal').style.display='none'; }
 function stopAdhan(){
-  const a = $('#adhan'); a.pause(); a.currentTime = 0;
+  _playToken++; const a = $('#adhan'); a.pause(); a.currentTime = 0;
   $('#adhan-screen').style.display = 'none';
 }
 $('#btn-stop-adhan').addEventListener('click', stopAdhan);
@@ -692,7 +729,7 @@ $('#btn-goto-azkar').addEventListener('click', ()=>{
   const t=document.querySelector('.tab[data-tab="salah"]'); if(t) t.classList.add('on');
   azTab='salah'; renderAzkar();
 });
-document.getElementById('adhan').addEventListener('ended', ()=>{ $('#adhan-screen').style.display='none'; });
+document.getElementById('adhan').addEventListener('ended', ()=>{ if($('#adhan-modal').style.display==='flex') $('#adhan-modal-state').textContent='انتهى الأذان'; $('#adhan-screen').style.display='none'; });
 
 function askNotifications(){
   if(!('Notification' in window)) return;
@@ -711,6 +748,8 @@ function notify(title, body){
   }catch(e){ toast(title, 5000); }
 }
 
+$('#btn-modal-stop').addEventListener('click', stopModalAudio);
+$('#btn-modal-done').addEventListener('click', closeAdhanModal);
 $('#btn-activate').addEventListener('click', activate);
 $('#btn-test').addEventListener('click', ()=>{ const np=nextPrayer(); playAdhan(np?np.ar:null); });
 $('#btn-change').addEventListener('click', ()=>{
@@ -847,7 +886,9 @@ document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=>{
 $('#btn-azreset').addEventListener('click', ()=>{ store.set(azKey(), {}); renderAzkar(); });
 
 /* ================= pwa ================= */
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+} else if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 let deferredPrompt = null;
