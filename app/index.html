@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=22;
+  window.WEB_V=23;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -429,6 +429,12 @@ if(window.__SKIP) throw 0;
       <div style="margin:18px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">عدّاد مجهول</div>
       <button class="opt" id="btn-cnt" style="padding:16px 22px"><span><h2 style="font-size:calc(19px * var(--fs,1))" id="cnt-title">عدّاد المستخدمين: شغّال</h2><p id="cnt-sub">اضغط عشان توقفه</p></span></button>
       <p class="note" style="margin:6px 0 18px">عدّاد مجهول لعدد المستخدمين من غير أي بيانات شخصية. مفيش اسم ولا رقم ولا موقع بيتبعت، بس إن التطبيق اتفتح.</p>
+      <div id="cnt-admin" style="display:none;margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)">
+        <p id="ca-msg" style="margin:0 0 10px"></p>
+        <input id="ca-pw" type="password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:#000;color:#fff;font-size:16px">
+        <button class="opt" id="ca-go" style="margin-top:10px;padding:12px 18px"><span><h2 style="font-size:calc(17px * var(--fs,1))" id="ca-go-t">حفظ</h2></span></button>
+        <div id="ca-out" style="margin-top:12px"></div>
+      </div>
   </section>
 
   <!-- QIBLA -->
@@ -1673,6 +1679,25 @@ if(window.__SKIP) throw 0;
   }
   function paint(){ var t=document.getElementById('cnt-title'),u=document.getElementById('cnt-sub'); if(!t) return; t.textContent='عدّاد المستخدمين: '+(on()?'شغّال':'مقفول'); u.textContent=on()?'اضغط عشان توقفه':'اضغط عشان تشغله'; }
   var b=document.getElementById('btn-cnt'); if(b) b.addEventListener('click',function(){ LS.setItem('cnt_off',on()?'1':'0'); paint(); if(on()) run(); });
+  /* hidden owner view: tap the settings title 7 times, then set a passphrase (kept only as a salted hash on this phone) */
+  (function(){
+    var h=document.querySelector('#s-settings .sechead h2'), box=document.getElementById('cnt-admin'); if(!h||!box) return;
+    var taps=[], pw=document.getElementById('ca-pw'), go=document.getElementById('ca-go'), msg=document.getElementById('ca-msg'), out=document.getElementById('ca-out'), gt=document.getElementById('ca-go-t');
+    function hex(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){return (x<16?'0':'')+x.toString(16)}).join(''); }
+    function hash(p,salt){ var enc=new TextEncoder(); return crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']).then(function(k){ return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256); }).then(hex); }
+    function mode(){ var set=!!LS.getItem('cnt_ph'); msg.textContent=set?'اكتب كلمة السر عشان تشوف الأرقام':'اختار كلمة سر لنفسك (بتتحفظ على موبايلك بس)'; gt.textContent=set?'فتح':'حفظ'; pw.value=''; out.textContent=''; }
+    function g(k){ return fetch('https://abacus.jasoncameron.dev/get/'+NS+'/'+k,{cache:'no-store'}).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return '؟'}); }
+    function show(){ var d=new Date(), day=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), mo=d.getFullYear()+'-'+pad(d.getMonth()+1);
+      Promise.all([g('installs'),g('day-'+day),g('week-'+wk(d)),g('month-'+mo)]).then(function(v){ out.innerHTML='عدد الأشخاص اللي سجلوا دخول: <b>'+v[0]+'</b><br>النهارده: <b>'+v[1]+'</b> · الأسبوع: <b>'+v[2]+'</b> · الشهر: <b>'+v[3]+'</b>'; }); }
+    h.addEventListener('click',function(){ var n=Date.now(); taps.push(n); taps=taps.filter(function(t){return n-t<4000}); if(taps.length>=7){ taps=[]; box.style.display=box.style.display==='none'?'block':'none'; mode(); } });
+    go.addEventListener('click',function(){
+      if(!(window.crypto&&crypto.subtle)){ out.textContent='مش متاح على الجهاز ده'; return; }
+      var p=pw.value; if(p.length<6){ out.textContent='كلمة السر لازم ٦ حروف على الأقل'; return; }
+      var ph=LS.getItem('cnt_ph');
+      if(!ph){ var salt=hex(crypto.getRandomValues(new Uint8Array(16))); hash(p,salt).then(function(x){ LS.setItem('cnt_ps',salt); LS.setItem('cnt_ph',x); mode(); out.textContent='اتحفظت. اكتبها تاني عشان تفتح.'; }); }
+      else hash(p,LS.getItem('cnt_ps')||'').then(function(x){ if(x===ph){ pw.value=''; show(); } else out.textContent='كلمة السر غلط'; });
+    });
+  })();
   paint(); setTimeout(run,5000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) run(); });
 })();
