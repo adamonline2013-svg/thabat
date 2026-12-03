@@ -2,7 +2,7 @@
 <style>
 @font-face{font-family:AmiriQ;src:url(../app/fonts/Amiri-Regular.ttf)}
 *{box-sizing:border-box}
-body{margin:0;background:#f3ead7;color:#1b1b1b;font-family:system-ui,Arial,sans-serif;min-height:100vh;padding:14px;max-width:560px;margin:auto}
+body{margin:0;background:#f3ead7 radial-gradient(ellipse at 50% 0,#fff7e0 0,#f3ead7 55%,#e6d6b0 100%) fixed;color:#1b1b1b;font-family:system-ui,Arial,sans-serif;min-height:100vh;padding:14px;max-width:560px;margin:auto}
 h1{font-size:20px;margin:6px 0 2px}.sub{font-size:13px;color:#555;margin:0 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .chip{border:1px solid #8a7a55;background:#fff8e6;border-radius:20px;padding:8px 14px;font-size:15px}
@@ -20,10 +20,33 @@ button.m{width:100%;padding:16px;font-size:19px;border:0;border-radius:14px;back
 button.m.on{background:#a22}
 .row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid #8a7a55;background:#fff8e6;font-size:14px}
 .note{font-size:12px;color:#666;margin-top:12px;line-height:1.7}
+
+.hero{text-align:center;margin:0 -6px}
+.hero svg{width:100%;max-width:420px;height:auto;display:block;margin:auto}
+.frame{position:relative;border:3px double #a88b3d;border-radius:18px;padding:6px;background:linear-gradient(#fffaf0,#fbf1d9);box-shadow:0 2px 10px rgba(120,90,20,.18)}
+.frame:before,.frame:after{content:"❖";position:absolute;color:#a88b3d;font-size:18px;background:#fbf1d9;padding:0 6px;line-height:1}
+.frame:before{top:-12px;right:22px}.frame:after{bottom:-12px;left:22px}
+.divider{height:14px;margin:6px auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14'%3E%3Cpath d='M0 7h22M38 7h22' stroke='%23a88b3d' stroke-width='1'/%3E%3Cpath d='M30 1l6 6-6 6-6-6z' fill='none' stroke='%23a88b3d'/%3E%3C/svg%3E") center/60px 14px repeat-x;opacity:.9}
+#paper{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 6l6 20 20 6-20 6-6 20-6-20-20-6 20-6z' fill='none' stroke='%23efe4c6' stroke-width='.8'/%3E%3C/svg%3E") #fffaf0;border:1px solid #e4d4ad}
+.w.pop{animation:pop .55s ease-out;color:#0d4f27}
+@keyframes pop{0%{transform:scale(.6);opacity:0;text-shadow:0 0 0 #3fbf6f}45%{transform:scale(1.18);text-shadow:0 0 14px #3fbf6f}100%{transform:scale(1);opacity:1;text-shadow:none}}
+h1{text-align:center;color:#6b5314;font-family:AmiriQ,serif;font-size:26px}
+.chip.on{background:#1b4d2e}.chip{border-color:#a88b3d}
+button.m{background:linear-gradient(#25894b,#1b6f3a);box-shadow:0 3px 8px rgba(27,111,58,.35)}
+@media (prefers-reduced-motion:reduce){.w.pop{animation:none}}
 </style></head><body>
-<h1>تجربة التسميع</h1><p class="sub">اقرأ السورة بصوتك، والكلمات بتظهر وراك. لو غلطت أو وقفت، بتستنى لحد ما تقولها صح.</p>
+<div class="hero"><svg viewBox="0 0 420 170" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16324f"/><stop offset="1" stop-color="#e9c97a"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c766"/><stop offset="1" stop-color="#a88b3d"/></linearGradient></defs>
+<rect width="420" height="170" rx="16" fill="url(#sk)"/>
+<g fill="#fff" opacity=".85"><circle cx="40" cy="26" r="1.5"/><circle cx="90" cy="48" r="1.2"/><circle cx="150" cy="20" r="1.4"/><circle cx="330" cy="32" r="1.5"/><circle cx="385" cy="58" r="1.2"/><circle cx="290" cy="14" r="1.1"/><circle cx="215" cy="40" r="1"/></g>
+<path d="M335 30a24 24 0 1 0 14 40a19 19 0 1 1-14-40z" fill="url(#g)"/>
+<path d="M0 150h420v20H0z" fill="#0f2236"/>
+<g fill="#10273d"><path d="M70 150v-62h14v-14h-2l6-16 6 16h-2v14h14v62z"/><path d="M350 150v-70h12v-12l6-18 6 18v12h12v70z"/>
+<path d="M130 150v-38q0-34 80-34t80 34v38z"/><path d="M210 78v-20" stroke="#10273d" stroke-width="4"/><path d="M200 150v-30a10 10 0 0 1 20 0v30z" fill="#e9c97a"/></g>
+<path d="M210 52a7 7 0 1 0 4 12a5.5 5.5 0 1 1-4-12z" fill="url(#g)"/>
+<g fill="#e9c97a"><rect x="150" y="124" width="8" height="12" rx="4"/><rect x="262" y="124" width="8" height="12" rx="4"/><rect x="176" y="124" width="8" height="12" rx="4"/><rect x="236" y="124" width="8" height="12" rx="4"/></g></svg></div>
+<h1>تجربة التسميع</h1><div class="divider"></div><p class="sub">اقرأ السورة بصوتك، والكلمات بتظهر وراك. لو غلطت أو وقفت، بتستنى لحد ما تقولها صح.</p>
 <div class="chips" id="chips"></div>
-<div id="paper"></div>
+<div class="frame"><div id="paper"></div></div>
 <div id="heard"></div><div id="st">اضغط الزر وابدأ القراءة</div>
 <button class="m" id="mic">🎙 ابدأ التسميع</button>
 <div class="row"><button id="rs">من الأول</button><button id="lg">اللغة: عربي (السعودية)</button><button id="bs">بسملة: مفعّلة</button></div>
@@ -39,30 +62,41 @@ fatiha:{n:'الفاتحة',b:1,v:['الْحَمْدُ لِلَّهِ رَبِّ 
 var BASM='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 function norm(s){return String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[آأإٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim()}
 function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]}
-function same(h,e){if(h==e)return true;var L=e.length;if(L<=4)return false;var t=L>=7?2:1;return lev(h,e)<=t}
-/* heard: array of words (normalized). exp: array of normalized expected words. start: pointer. returns {p, bad:[words that did not match while waiting]} */
-function align(heard,exp,start,lastOpen){var p=start,bad=[],lb=false;for(var i=0;i<heard.length;i++){if(p>=exp.length)break;if(same(heard[i],exp[p])){p++;lb=false}else if(!(lastOpen&&i==heard.length-1)){bad.push(heard[i]);lb=true}}return{p:p,bad:bad,lastBad:lb}}
-/* drop results whose text is a prefix of the next one (cumulative duplicates seen on some Android builds) */
-function flatten(texts){var out=[];for(var i=0;i<texts.length;i++){var a=norm(texts[i]);if(i+1<texts.length){var b=norm(texts[i+1]);if(b.indexOf(a)==0&&a.length)continue}out.push(a)}return out.join(' ').split(' ').filter(Boolean)}
-window.QM={norm:norm,same:same,align:align,flatten:flatten};
+function same(h,e){return h===e}
+var MINC=0.45;
+/* tokens: [{w,unsure}] ; exact letter match only; stops at an unsure word */
+function align(tokens,exp,start,lastOpen){var p=start,bad=[],lb=false,uns=null;for(var i=0;i<tokens.length;i++){if(p>=exp.length)break;var t=tokens[i];if(same(t.w,exp[p])){if(t.unsure){uns=t.w;lb=true;break}p++;lb=false}else if(!(lastOpen&&i==tokens.length-1)){bad.push(t.w);lb=true}}return{p:p,bad:bad,lastBad:lb,unsure:uns}}
+function words_(t){return norm(t).split(' ').filter(Boolean)}
+var prevI=[];
+/* res: [{text,conf,final,alts:[{text,conf}]}]. Drops cumulative duplicates, keeps only stable interim words, flags finals with low confidence or disagreeing alternatives */
+function toks(res){var items=[];for(var i=0;i<res.length;i++){var n=norm(res[i].text);if(i+1<res.length){var nb=norm(res[i+1].text);if(n&&nb.indexOf(n)==0)continue}items.push(res[i])}
+ var out=[];items.forEach(function(r){var w=words_(r.text);
+  if(r.final){var low=r.conf>0&&r.conf<MINC;var un=w.map(function(){return low});
+   (r.alts||[]).forEach(function(a){if(a.conf>=0.2){var aw=words_(a.text);if(aw.length==w.length)for(var j=0;j<w.length;j++)if(aw[j]!==w[j])un[j]=true}});
+   w.forEach(function(x,j){out.push({w:x,unsure:un[j]})});prevI=[]}
+  else{var k=0;while(k<w.length&&k<prevI.length&&prevI[k]===w[k])k++;prevI=w;w.slice(0,k).forEach(function(x){out.push({w:x,unsure:false})})}});
+ return out}
+window.QM={norm:norm,same:same,align:align,toks:toks};
 var cur='ikhlas',useB=true,lang='ar-SA',words=[],ptr=0,listening=false,rec=null,base=0,sessionOpen=false;
-function build(){var S=SURAHS[cur];var vs=S.v.slice();if(S.b||useB)vs.unshift(BASM);words=[];vs.forEach(function(t,vi){var ws=t.split(' ');ws.forEach(function(w,wi){words.push({t:w,n:norm(w),v:vi,last:wi==ws.length-1})})});ptr=0;base=0;render();}
-function render(bad){var h='',pv=-1;words.forEach(function(w,i){if(w.v!=pv&&pv>=0){}pv=w.v;
- var cls='w'+(i<ptr?'':' h')+(i==ptr?' cur':'');if(i==ptr&&bad)cls+=' bad';
+var shown0=0;function build(){var S=SURAHS[cur];var vs=S.v.slice();if(S.b||useB)vs.unshift(BASM);words=[];vs.forEach(function(t,vi){var ws=t.split(' ');ws.forEach(function(w,wi){words.push({t:w,n:norm(w),v:vi,last:wi==ws.length-1})})});ptr=0;base=0;shown=0;render();}
+var shown=0;function render(bad){if(ptr<shown)shown=ptr;var h='',pv=-1;words.forEach(function(w,i){if(w.v!=pv&&pv>=0){}pv=w.v;
+ var cls='w'+(i<ptr?'':' h')+(i==ptr?' cur':'')+(i<ptr&&i>=shown?' pop':'');if(i==ptr&&bad)cls+=' bad';
  h+='<span class="'+cls+'">'+(i<ptr?w.t:'')+'</span>';
  if(w.last&&i<ptr)h+='<span class="v">۝</span>'});
- document.getElementById('paper').innerHTML=h;
+ document.getElementById('paper').innerHTML=h;shown=Math.max(shown,ptr);
  if(ptr>=words.length&&words.length){st('ما شاء الله، خلّصت السورة ✓')}}
 function st(t){document.getElementById('st').textContent=t}
 function chips(){var c=document.getElementById('chips');c.innerHTML='';Object.keys(SURAHS).forEach(function(k){var b=document.createElement('button');b.className='chip'+(k==cur?' on':'');b.textContent=SURAHS[k].n;b.onclick=function(){cur=k;chips();build()};c.appendChild(b)})}
-function onres(e){var texts=[],lastFinal=true;for(var i=0;i<e.results.length;i++){texts.push(e.results[i][0].transcript);lastFinal=e.results[i].isFinal}
- var heard=flatten(texts);var r=align(heard,words.map(function(w){return w.n}),base,!lastFinal);
- var moved=r.p>ptr;if(r.p>ptr)ptr=r.p;if(ptr>=words.length){listening=false;mic();try{rec.stop()}catch(x){}}
+function onres(e){var res=[],lastFinal=true;for(var i=0;i<e.results.length;i++){var R=e.results[i],al=[];for(var j=0;j<R.length;j++)al.push({text:R[j].transcript,conf:R[j].confidence||0});res.push({text:R[0].transcript,conf:R[0].confidence||0,final:R.isFinal,alts:al.slice(1)});lastFinal=R.isFinal}
+ var t=toks(res);var r=align(t,words.map(function(w){return w.n}),base,!lastFinal);
+ ptr=r.p;if(ptr>=words.length){listening=false;mic();try{rec.stop()}catch(x){}}
  var hd=document.getElementById('heard');
- if(r.lastBad&&ptr<words.length){hd.textContent='سمعت: '+r.bad[r.bad.length-1]+' (مش الكلمة المطلوبة، قولها تاني)';render(true)}else{hd.textContent='';render()}}
+ if(r.unsure&&ptr<words.length){hd.textContent='مش متأكد من «'+r.unsure+'»، قولها تاني بوضوح';render(true);try{rec.stop()}catch(x){}}
+ else if(r.lastBad&&ptr<words.length){hd.textContent='سمعت: '+r.bad[r.bad.length-1]+' (مش الكلمة المطلوبة، قولها تاني)';render(true)}
+ else{hd.textContent='';render()}}
 function start(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){st('المتصفح ده مش بيدعم التعرف على الصوت. افتح الرابط في كروم.');return}
- rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
- rec.onstart=function(){sessionOpen=true;base=ptr;st('سامعك... ابدأ')};
+ rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+ rec.onstart=function(){sessionOpen=true;base=ptr;prevI=[];st('سامعك... ابدأ')};
  rec.onresult=onres;
  rec.onerror=function(e){var m={'not-allowed':'الميكروفون مرفوض. اسمح له من إعدادات الموقع.','service-not-allowed':'الخدمة مش مسموحة على المتصفح ده.','network':'مفيش إنترنت أو الخدمة مش متاحة.','no-speech':'مسمعتش صوت.','audio-capture':'مفيش ميكروفون.'}[e.error];if(e.error=='not-allowed'||e.error=='service-not-allowed'||e.error=='audio-capture'||e.error=='network'){listening=false;mic()}
   if(m)st(m)};
