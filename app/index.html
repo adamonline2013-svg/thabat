@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=23;
+  window.WEB_V=24;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -477,7 +477,7 @@ if(window.__SKIP) throw 0;
         <p>صوت الأذان اللي هيوصلك وقت كل صلاة</p>
       </div>
       <div id="sheikh-list"></div>
-      <button class="btn" id="btn-activate">تأكيد وتفعيل الأذان</button>
+      <button class="btn" id="btn-activate">تم</button>
       <button class="btn" id="btn-city" style="margin-top:10px;background:transparent;border:1px solid var(--line);color:inherit">أو اختار مدينتك يدوي</button>
       <div id="city-box" class="hidden" style="margin-top:12px">
         <input id="city-q" type="search" placeholder="ابحث عن مدينتك..." autocomplete="off" style="width:100%;box-sizing:border-box;padding:14px 16px;margin-bottom:12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:calc(16px * var(--fs,1))">
@@ -586,14 +586,10 @@ if(window.__SKIP) throw 0;
 
 <div id="perm-screen" style="display:none;position:fixed;inset:0;z-index:50;background:rgb(var(--bg-rgb) / .97);flex-direction:column;align-items:center;justify-content:center;padding:28px 22px">
   <div style="max-width:420px;width:100%;text-align:center">
-    <div style="font-weight:800;font-size:calc(21px * var(--fs,1));color:var(--txt);margin-bottom:12px">خطوة واحدة مهمة 🔔</div>
-    <div style="color:var(--mut);font-size:calc(15px * var(--fs,1));line-height:1.9;margin-bottom:20px">
-      عشان يوصلك الأذان والتذكيرات في وقتها <b style="color:var(--txt)">حتى لو التطبيق مقفول</b>، فعّل الثلاثة دول. بعض الأجهزة (شاومي / أوبو / سامسونج) بتوقف التطبيقات في الخلفية، والخطوة الأخيرة بتمنع ده.
-    </div>
-    <button class="btn" id="btn-perm-notif" style="margin:0 0 10px">١ · السماح بالإشعارات</button>
-    <button class="btn ghost" id="btn-perm-alarm" style="margin:0 0 10px">٢ · السماح بالمنبّهات الدقيقة</button>
-    <button class="btn ghost" id="btn-perm-batt" style="margin:0 0 18px">٣ · إيقاف تحسين البطارية للتطبيق</button>
-    <button class="btn ghost" id="btn-perm-done" style="margin:0;border-color:var(--line2);color:var(--mut)">تم، كمل</button>
+    <div style="font-weight:800;font-size:calc(21px * var(--fs,1));color:var(--txt);margin-bottom:12px">تم، الأذان شغّال</div>
+    <div style="color:var(--mut);font-size:calc(15px * var(--fs,1));line-height:1.9;margin-bottom:14px">بس لسه ناقص حاجة عشان الأذان يوصلك في ميعاده:</div>
+    <div id="perm-list" style="color:var(--txt);font-size:calc(15px * var(--fs,1));line-height:1.8;text-align:right;margin-bottom:18px"></div>
+    <button class="btn" id="btn-perm-done" style="margin:0">تمام</button>
   </div>
 </div>
 
@@ -825,14 +821,34 @@ function applyLoc(loc, manual){
   scheduleHourlyReminders();
   if(typeof qiblaSetPos==='function' && Q && Q.active) qiblaSetPos(prayerState.lat, prayerState.lng, prayerState.label);
 }
+/* one-tap setup: after the location dialog, ask notifications, battery and (only if denied) exact alarms, one after another */
+function waitBack(ms){ return new Promise(res=>{ let done=false, hidden=false; const fin=()=>{ if(!done){ done=true; document.removeEventListener('visibilitychange',vc); res(); } };
+  const vc=()=>{ if(document.hidden) hidden=true; else if(hidden) setTimeout(fin,400); };
+  document.addEventListener('visibilitychange',vc); setTimeout(()=>{ if(!hidden) fin(); },1500); setTimeout(fin,ms||60000); }); }
+async function nativePermsChain(){
+  const miss=[]; if(!isNativeApp) return miss;
+  const cap=window.Capacitor, LN=cap.Plugins.LocalNotifications, TN=cap.Plugins.ThabatNative;
+  try{ let r=await LN.checkPermissions(); if(!r||r.display!=='granted'){ r=await LN.requestPermissions(); } if(!r||r.display!=='granted') miss.push('الإشعارات: من إعدادات الموبايل > التطبيقات > ثبات > الإشعارات'); }catch(e){}
+  try{ if(TN&&TN.requestBatteryExemption){ await TN.requestBatteryExemption(); await waitBack(60000); } }catch(e){}
+  try{ if(TN&&TN.canScheduleExact){ const c=await TN.canScheduleExact(); if(c&&c.value===false){ await TN.openExactAlarmSettings(); await waitBack(60000); const c2=await TN.canScheduleExact(); if(c2&&c2.value===false) miss.push('المنبّهات الدقيقة: فعّلها للتطبيق عشان الأذان يوصل في ميعاده بالظبط'); } } }catch(e){}
+  store.set('perms_v1', true);
+  return miss;
+}
+function showSetupResult(miss){
+  const el=$('#perm-screen'); if(!el) return;
+  if(!miss||!miss.length){ toast('تم، الأذان شغّال ✓', 4000); return; }
+  $('#perm-list').innerHTML=miss.map(m=>'<div style="margin:8px 0">• '+m+'</div>').join(''); el.style.display='flex';
+}
 async function activate(){
   const err = $('#p-err'); err.classList.add('hidden');
   if(!sheikh){ err.textContent='اختار الشيخ الأول'; err.classList.remove('hidden'); return; }
   $('#p-choose').classList.add('hidden'); $('#p-loading').classList.remove('hidden');
   try{
     const loc = await detectLocation();
+    const miss = await nativePermsChain();
     applyLoc(loc, false);
     askNotifications();
+    showSetupResult(miss);
   }catch(e){
     $('#p-loading').classList.add('hidden'); $('#p-choose').classList.remove('hidden');
     err.textContent = 'مقدرناش نجيب موقعك من الـGPS. فعّل الموقع وجرب تاني، أو اختار مدينتك يدوي من تحت.';
@@ -1052,16 +1068,17 @@ async function schedulePrayerNotifications(){
     const advMs=advMin()*60000; const add=(day,hm,ar)=>{ if(!hm) return; const at=new Date(new Date(day+'T'+hm+':00').getTime()-advMs);
       if(at>new Date()) notifs.push({ id:nid++, title:'ثَبات · حان الآن وقت صلاة '+ar, body:'تقبل الله طاعتكم · '+s.name, iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:channelId, extra:{ fullScreen:true, prayer:ar } });
     };
-    for(let i=0;i<7;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt); const dk=dayKey(dt);
+    try{ const old=[]; for(let i=0;i<200;i++) old.push({id:1001+i}); await LN.cancel({notifications:old}); }catch(e){}
+    for(let i=0;i<30;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt); const dk=dayKey(dt);
       PRAYERS.forEach(p=> add(dk, tt[p.key], p.ar)); }
     if(notifs.length) await LN.schedule({ notifications: notifs });
     /* optional reminder N minutes before Fajr (ids 4001-4007) */
-    try{ const fids=[]; for(let i=0;i<60;i++) fids.push({id:4001+i}); await LN.cancel({notifications:fids}); }catch(e){}
+    try{ const fids=[]; for(let i=0;i<200;i++) fids.push({id:4001+i}); await LN.cancel({notifications:fids}); }catch(e){}
     const fr=fajrRemMin();
     if(fr>0){
       await LN.createChannel({ id:'fajr_remind_v1', name:'تذكير قبل الصلاة', importance:4, vibration:true, visibility:1 });
       const fn=[]; let fid=4001;
-      for(let i=0;i<7;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt);
+      for(let i=0;i<14;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt);
         PRAYERS.forEach(p=>{ if(!tt[p.key]) return; const at=new Date(new Date(dayKey(dt)+'T'+tt[p.key]+':00').getTime()-fr*60000);
           if(at>new Date()) fn.push({ id:fid++, title:'ثَبات · باقي '+fr+' دقيقة على '+p.ar, body:'جهّز نفسك للصلاة · '+p.ar+' '+fmt12(tt[p.key]), iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:'fajr_remind_v1' }); }); }
       if(fn.length) await LN.schedule({ notifications: fn });
@@ -1305,25 +1322,9 @@ if(isNativeApp){
 /* first-run permissions prompt (native APK only) */
 async function maybeShowFirstRunPerms(){
   if(!isNativeApp) return;
-  if(store.get('perms_v1')) return;
-  $('#perm-screen').style.display = 'flex';
+  return;
 }
-$('#btn-perm-notif').addEventListener('click', async ()=>{
-  try{ await window.Capacitor.Plugins.LocalNotifications.requestPermissions(); }catch(e){}
-  toast('لو ظهر طلب من النظام، اختار سماح');
-});
-$('#btn-perm-alarm').addEventListener('click', async ()=>{
-  try{ await window.Capacitor.Plugins.ThabatNative.openExactAlarmSettings(); }catch(e){}
-});
-$('#btn-perm-batt').addEventListener('click', async ()=>{
-  try{ await window.Capacitor.Plugins.ThabatNative.requestBatteryExemption(); }catch(e){}
-});
-$('#btn-perm-done').addEventListener('click', ()=>{
-  store.set('perms_v1', true);
-  $('#perm-screen').style.display = 'none';
-  if(prayerState && sheikh) schedulePrayerNotifications();
-  scheduleHourlyReminders();
-});
+$('#btn-perm-done').addEventListener('click', ()=>{ $('#perm-screen').style.display='none'; });
 
 /* ================= azkar ================= */
 let azTab = 'sabah';
