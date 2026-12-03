@@ -114,6 +114,9 @@ header.apphead .mark{width:104px;height:104px;object-fit:contain}
 }
 .sheikh .dot{width:22px; height:22px; border-radius:50%; border:2px solid var(--dotb); flex:0 0 22px; position:relative}
 .sheikh.sel{border-color:var(--red); background:var(--red-soft)}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 6px}
+.chip{flex:1 1 0; min-width:56px; padding:12px 6px; border-radius:14px; border:1.5px solid var(--line2); background:var(--card); color:var(--txt); font-family:inherit; font-weight:700; font-size:calc(15px * var(--fs,1)); cursor:pointer}
+.chip.sel{border-color:var(--red); background:var(--red-soft); color:var(--red)}
 .sheikh.sel .dot{border-color:var(--red)}
 .sheikh.sel .dot::after{content:''; position:absolute; inset:4px; border-radius:50%; background:var(--red)}
 .sheikh small{display:block; color:var(--mut); font-weight:600; font-size:calc(12.5px * var(--fs,1))}
@@ -331,12 +334,18 @@ footer b{color:var(--red)}
   <!-- SETTINGS -->
   <section id="s-settings" class="screen">
     <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
-    <div class="sechead"><h2>الإعدادات</h2><p>الأذان والمظهر وحجم الخط والتحديث</p></div>
+    <div class="sechead"><h2>الإعدادات</h2><p>الأذان والتقديم والتذكير والمظهر وحجم الخط والتحديث</p></div>
     <div class="bigopts">
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">الأذان</div>
       <button class="sheikh" id="opt-short" style="margin:0 0 10px 0;width:100%"><span class="dot"></span><span>قصير<small>أول «الله أكبر الله أكبر» بس</small></span></button>
       <button class="sheikh" id="opt-long" style="margin:0 0 6px 0;width:100%"><span class="dot"></span><span>طويل<small>الأذان كامل</small></span></button>
       <p class="note" style="margin:0 0 18px">القصير متاح لمشايخ الشاشة الرئيسية الأربعة والدوسري والعفاسي. باقي المشايخ بيشتغلوا أذان كامل.</p>
+      <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">تقديم الأذان</div>
+      <div class="chips" id="adv-chips"><button class="chip" data-v="0">بدون</button><button class="chip" data-v="1">١ د</button><button class="chip" data-v="2">٢ د</button><button class="chip" data-v="3">٣ د</button></div>
+      <p class="note" style="margin:0 0 18px">الأذان يبدأ قبل الميعاد بالدقايق دي. مواعيد الصلاة المعروضة مبتتغيرش.</p>
+      <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">تذكير قبل الفجر</div>
+      <div class="chips" id="fr-chips"><button class="chip" data-v="0">بدون</button><button class="chip" data-v="10">١٠ د</button><button class="chip" data-v="15">١٥ د</button><button class="chip" data-v="30">٣٠ د</button></div>
+      <p class="note" style="margin:0 0 18px">إشعار يفكرك قبل الفجر بالمدة دي.</p>
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">المظهر</div>
       <button class="opt" id="btn-theme" style="padding:16px 22px">
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
@@ -855,7 +864,8 @@ function tick(){
   const diff = Math.max(0, np.at - new Date());
   const h = Math.floor(diff/3600000), m = Math.floor(diff%3600000/60000), s = Math.floor(diff%60000/1000);
   $('#np-cd').textContent = String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  if(diff===0){
+  const advMs=advMin()*60000;
+  if(diff<=advMs && diff>advMs-3000){
     const tag = np.day+' '+np.key;
     if(adhanPlayedFor !== tag){
       adhanPlayedFor = tag; store.set('adhanPlayedFor', tag);
@@ -971,12 +981,23 @@ async function schedulePrayerNotifications(){
       await LN.createChannel({ id:channelId, name:'الأذان - '+s.name, description:'أذان بصوت '+s.name, importance:5, sound:'adhan_'+s.id+(shortOn?'_short':'')+'.mp3', vibration:true, visibility:1 });
     }
     const notifs=[]; let nid=1001;
-    const add=(day,hm,ar)=>{ if(!hm) return; const at=new Date(day+'T'+hm+':00');
+    const advMs=advMin()*60000; const add=(day,hm,ar)=>{ if(!hm) return; const at=new Date(new Date(day+'T'+hm+':00').getTime()-advMs);
       if(at>new Date()) notifs.push({ id:nid++, title:'ثَبات · حان الآن وقت صلاة '+ar, body:'تقبل الله طاعتكم · '+s.name, iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:channelId, extra:{ fullScreen:true, prayer:ar } });
     };
     for(let i=0;i<7;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt); const dk=dayKey(dt);
       PRAYERS.forEach(p=> add(dk, tt[p.key], p.ar)); }
     if(notifs.length) await LN.schedule({ notifications: notifs });
+    /* optional reminder N minutes before Fajr (ids 4001-4007) */
+    try{ const fids=[]; for(let i=0;i<10;i++) fids.push({id:4001+i}); await LN.cancel({notifications:fids}); }catch(e){}
+    const fr=fajrRemMin();
+    if(fr>0){
+      await LN.createChannel({ id:'fajr_remind_v1', name:'تذكير قبل الفجر', importance:4, vibration:true, visibility:1 });
+      const fn=[]; let fid=4001;
+      for(let i=0;i<7;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt);
+        if(!tt.Fajr) continue; const at=new Date(new Date(dayKey(dt)+'T'+tt.Fajr+':00').getTime()-fr*60000);
+        if(at>new Date()) fn.push({ id:fid++, title:'ثَبات · باقي '+fr+' دقيقة على الفجر', body:'جهّز نفسك للصلاة · الفجر '+fmt12(tt.Fajr), iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:'fajr_remind_v1' }); }
+      if(fn.length) await LN.schedule({ notifications: fn });
+    }
   }catch(e){}
 }
 
@@ -1242,6 +1263,18 @@ document.getElementById('btn-theme').addEventListener('click', ()=>{ const n = s
 
 function renderShort(){ const on=!!store.get('short',false); const a=document.getElementById('opt-short'), b=document.getElementById('opt-long'); if(a) a.classList.toggle('sel', on); if(b) b.classList.toggle('sel', !on); }
 renderShort();
+
+/* adhan advance and reminder before Fajr (optional, both affect notifications only; shown prayer times never change) */
+function advMin(){ const v=parseInt(store.get('adv',0),10); return (v>=0&&v<=3)?v:0; }
+function fajrRemMin(){ const v=parseInt(store.get('fajrRem',0),10); return v>0?v:0; }
+function renderChips(){
+  document.querySelectorAll('#adv-chips .chip').forEach(b=>b.classList.toggle('sel', parseInt(b.dataset.v,10)===advMin()));
+  document.querySelectorAll('#fr-chips .chip').forEach(b=>b.classList.toggle('sel', parseInt(b.dataset.v,10)===fajrRemMin()));
+}
+document.querySelectorAll('#adv-chips .chip').forEach(b=>b.addEventListener('click', ()=>{ store.set('adv', parseInt(b.dataset.v,10)); renderChips(); if(prayerState && sheikh) schedulePrayerNotifications(); }));
+document.querySelectorAll('#fr-chips .chip').forEach(b=>b.addEventListener('click', ()=>{ store.set('fajrRem', parseInt(b.dataset.v,10)); renderChips(); if(prayerState && sheikh) schedulePrayerNotifications(); }));
+renderChips();
+
 function setShort(v){
   store.set('short', v); renderShort();
   toast(v ? 'الأذان قصير' : 'الأذان طويل (كامل)');
