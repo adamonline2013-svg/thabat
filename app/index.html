@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
+<script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
+(function(){try{
+  window.WEB_V=15;
+  if(window.__OTA){ window.__SKIP=false; setTimeout(function(){try{localStorage.setItem('ota_try','0');}catch(e){}},6000); return; }
+  var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
+  if(raw && v>window.WEB_V){
+    var t=parseInt(localStorage.getItem('ota_try')||'0',10);
+    if(t>=2){ localStorage.removeItem('ota_html'); localStorage.removeItem('ota_v'); localStorage.setItem('ota_try','0'); return; }
+    localStorage.setItem('ota_try',String(t+1)); window.__OTA=true; window.__SKIP=true; document.addEventListener('DOMContentLoaded',function(){ document.open(); document.write(raw); document.close(); });
+  } else if(raw){ localStorage.removeItem('ota_html'); localStorage.removeItem('ota_v'); }
+}catch(e){}})();</script>
 <script>try{var _t=JSON.parse(localStorage.getItem("thabat_theme")||"null");if(_t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -227,6 +238,7 @@ footer b{color:var(--red)}
 </div>
 </div>
 <script>
+if(window.__SKIP) throw 0;
 (function(){
   var skip = location.hash && location.hash !== '#/';
   var sp = document.getElementById('splash');
@@ -303,14 +315,19 @@ footer b{color:var(--red)}
         </span>
         <span><h2 style="font-size:calc(19px * var(--fs,1))">التذكيرات</h2><p>أذكار وأحاديث صحيحة بتفتكرك كل 40 دقيقة</p></span>
       </button>
-      <button class="opt" data-go="s-suhoor" style="padding:18px 22px">
-        <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px">
-            <ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v6c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M3 3l5 4M21 3l-5 4"/>
-          </svg>
-        </span>
-        <span><h2 style="font-size:calc(19px * var(--fs,1))">منبّه السحور · رمضان</h2><p>طبلة المسحراتي بتصحّيك قبل الفجر</p></span>
-      </button>
+      <div class="opt" id="rm-card" style="padding:16px 18px;display:block;cursor:default">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="ic" style="width:44px;height:44px;flex:0 0 44px"><svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+          <span><h2 style="font-size:calc(19px * var(--fs,1))">باقي على رمضان ١٤٤٨</h2><p id="rm-sub">أول يوم متوقع: ٨ فبراير ٢٠٢٧</p></span>
+        </div>
+        <div id="rm-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;direction:rtl">
+          <div><b id="rm-d" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">يوم</small></div>
+          <div><b id="rm-h" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">ساعة</small></div>
+          <div><b id="rm-m" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">دقيقة</small></div>
+          <div><b id="rm-s" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">ثانية</small></div>
+        </div>
+        <p class="note" style="margin-top:10px">الموعد متوقع، وبيتأكد برؤية الهلال وممكن يتغيّر يوم.</p>
+      </div>
       <button class="opt" data-go="s-azkar">
         <span class="ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round">
@@ -343,9 +360,9 @@ footer b{color:var(--red)}
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">تقديم الأذان</div>
       <div class="chips" id="adv-chips"><button class="chip" data-v="0">بدون</button><button class="chip" data-v="1">١ د</button><button class="chip" data-v="2">٢ د</button><button class="chip" data-v="3">٣ د</button></div>
       <p class="note" style="margin:0 0 18px">الأذان يبدأ قبل الميعاد بالدقايق دي. مواعيد الصلاة المعروضة مبتتغيرش.</p>
-      <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">تذكير قبل الفجر</div>
+      <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">تذكير قبل كل صلاة</div>
       <div class="chips" id="fr-chips"><button class="chip" data-v="0">بدون</button><button class="chip" data-v="10">١٠ د</button><button class="chip" data-v="15">١٥ د</button><button class="chip" data-v="30">٣٠ د</button></div>
-      <p class="note" style="margin:0 0 18px">إشعار يفكرك قبل الفجر بالمدة دي.</p>
+      <p class="note" style="margin:0 0 18px">إشعار يفكرك قبل كل صلاة بالمدة دي.</p>
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">المظهر</div>
       <button class="opt" id="btn-theme" style="padding:16px 22px">
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
@@ -533,6 +550,7 @@ footer b{color:var(--red)}
 </div>
 
 <script>
+if(window.__SKIP) throw 0;
 'use strict';
 /* ================= data ================= */
 const SHEIKHS = [
@@ -988,14 +1006,14 @@ async function schedulePrayerNotifications(){
       PRAYERS.forEach(p=> add(dk, tt[p.key], p.ar)); }
     if(notifs.length) await LN.schedule({ notifications: notifs });
     /* optional reminder N minutes before Fajr (ids 4001-4007) */
-    try{ const fids=[]; for(let i=0;i<10;i++) fids.push({id:4001+i}); await LN.cancel({notifications:fids}); }catch(e){}
+    try{ const fids=[]; for(let i=0;i<60;i++) fids.push({id:4001+i}); await LN.cancel({notifications:fids}); }catch(e){}
     const fr=fajrRemMin();
     if(fr>0){
-      await LN.createChannel({ id:'fajr_remind_v1', name:'تذكير قبل الفجر', importance:4, vibration:true, visibility:1 });
+      await LN.createChannel({ id:'fajr_remind_v1', name:'تذكير قبل الصلاة', importance:4, vibration:true, visibility:1 });
       const fn=[]; let fid=4001;
       for(let i=0;i<7;i++){ const dt=new Date(Date.now()+i*86400000); const tt=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,dt);
-        if(!tt.Fajr) continue; const at=new Date(new Date(dayKey(dt)+'T'+tt.Fajr+':00').getTime()-fr*60000);
-        if(at>new Date()) fn.push({ id:fid++, title:'ثَبات · باقي '+fr+' دقيقة على الفجر', body:'جهّز نفسك للصلاة · الفجر '+fmt12(tt.Fajr), iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:'fajr_remind_v1' }); }
+        PRAYERS.forEach(p=>{ if(!tt[p.key]) return; const at=new Date(new Date(dayKey(dt)+'T'+tt[p.key]+':00').getTime()-fr*60000);
+          if(at>new Date()) fn.push({ id:fid++, title:'ثَبات · باقي '+fr+' دقيقة على '+p.ar, body:'جهّز نفسك للصلاة · '+p.ar+' '+fmt12(tt[p.key]), iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:'fajr_remind_v1' }); }); }
       if(fn.length) await LN.schedule({ notifications: fn });
     }
   }catch(e){}
@@ -1004,6 +1022,26 @@ async function schedulePrayerNotifications(){
 /* periodic dhikr reminders while app is open (PWA only; the APK schedules natively) */
 let remIdx = store.get('remIdx', 0);
 const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications);
+
+/* ===== web self-update: the app fetches the newest page from its own site and runs it on the next open ===== */
+(function(){
+  if(!isNativeApp) return;
+  const VURL='https://adamonline2013-svg.github.io/thabat/app/version.json', PURL='https://adamonline2013-svg.github.io/thabat/app/index.html';
+  let pending=false;
+  async function otaCheck(){
+    let got=false; try{
+      const r=await fetch(VURL+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return false; const j=await r.json();
+      const nv=parseInt(j.webVersion||0,10), cur=Math.max(window.WEB_V||0, parseInt(localStorage.getItem('ota_v')||'0',10));
+      if(!(nv>cur)) return false;
+      const h=await fetch(PURL+'?t='+Date.now(),{cache:'no-store'}); if(!h.ok) return false; const html=await h.text();
+      if(html.length<50000 || html.indexOf('</html>')<0 || html.indexOf('window.WEB_V='+nv)<0) return false;
+      localStorage.setItem('ota_html',html); localStorage.setItem('ota_v',String(nv)); localStorage.setItem('ota_try','0'); pending=true; got=true;
+      toast('نزل تحديث جديد · هيشتغل لما ترجع للتطبيق');
+    }catch(e){} return got; }
+  window.__otaCheck=otaCheck; window.__otaClear=()=>{pending=false;};
+  setTimeout(otaCheck,4000);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ return; } if(pending){ pending=false; location.reload(); } else otaCheck(); });
+})();
 /* in-app update (Android APK only). Checks one small version file on the app's own site; sends nothing about the user. */
 (function(){
   const cap = window.Capacitor; const TN = cap && cap.Plugins && cap.Plugins.ThabatNative;
@@ -1022,6 +1060,7 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
       if(!r.ok) throw new Error('x');
       const j = await r.json();
       if(j.versionCode > have){ state='avail'; newName=j.versionName||''; set('في تحديث جديد '+newName, 'اضغط هنا لتحديث التطبيق'); }
+      else if(window.__otaCheck && await window.__otaCheck()){ window.__otaClear&&window.__otaClear(); state='webready'; set('اتحمّل التحديث ✓','اضغط هنا لتشغيل النسخة الجديدة'); }
       else { state='idle'; set('التطبيق محدّث ✓','النسخة '+(v.name||'')+' · اضغط للتحديث'); }
     }catch(e){ state='idle'; set('التحديث', 'مفيش إنترنت أو تعذر الفحص · اضغط للتحديث تاني'); }
   }
@@ -1034,6 +1073,7 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
   }
   btn.addEventListener('click', async ()=>{
     if(state==='check'||state==='dl') return;
+    if(state==='webready'){ location.reload(); return; }
     if(state==='idle'){ await check(true); if(state!=='avail') return; }
     if(state==='ready') return install();
     if(state==='avail') return doDownload();
@@ -1097,6 +1137,21 @@ if(isNativeApp){
 }
 
 
+
+/* ================= Ramadan countdown ================= */
+const RM_TARGET = new Date('2027-02-08T00:00:00+03:00').getTime();
+function rmAr(n){ return String(n).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+function rmTick(){
+  const el=document.getElementById('rm-d'); if(!el) return;
+  let diff=RM_TARGET-Date.now();
+  if(diff<=0){ document.getElementById('rm-grid').style.display='none'; document.getElementById('rm-sub').textContent='رمضان كريم 🌙'; return; }
+  const t=Math.floor(diff/1000);
+  el.textContent=rmAr(Math.floor(t/86400));
+  document.getElementById('rm-h').textContent=rmAr(Math.floor(t%86400/3600));
+  document.getElementById('rm-m').textContent=rmAr(Math.floor(t%3600/60));
+  document.getElementById('rm-s').textContent=rmAr(t%60);
+}
+rmTick(); setInterval(rmTick,1000);
 /* ================= suhoor alarm (Ramadan) ================= */
 const SU_CH = 'suhoor_alarm_v1';
 let suhoor = store.get('suhoor', {on:false, lead:100});
@@ -1223,6 +1278,7 @@ if('serviceWorker' in navigator && window.Capacitor && window.Capacitor.isNative
   navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 } else if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let _swr=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(_swr||!navigator.serviceWorker.controller) return; _swr=true; location.reload(); });
 }
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e=>{

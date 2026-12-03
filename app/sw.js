@@ -1,5 +1,5 @@
 /* ثَبات - Thabat service worker */
-const CACHE = 'thabat-v14';
+const CACHE = 'thabat-v15';
 const SHELL = [
   './',
   './index.html',
@@ -51,6 +51,15 @@ self.addEventListener('fetch', e => {
         return res;
       }))
     );
+    return;
+  }
+
+  // Pages: network first so a new deploy shows up right away, cache when offline
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/app/')) {
+    e.respondWith(fetch(e.request, {cache:'no-store'}).then(res => {
+      if (res.status === 200) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+      return res;
+    }).catch(() => caches.match('./index.html')));
     return;
   }
 
