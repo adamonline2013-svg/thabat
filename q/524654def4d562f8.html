@@ -17,7 +17,7 @@ h1{font-size:20px;margin:6px 0 2px}.sub{font-size:13px;color:#555;margin:0 0 10p
 #st{font-size:15px;margin:8px 0;min-height:22px}
 #heard{font-size:14px;color:#a22;min-height:20px}
 button.m{width:100%;padding:16px;font-size:19px;border:0;border-radius:14px;background:#1b6f3a;color:#fff}
-button.m.on{background:#a22}
+button.m.on{background:#a22}button.m.on.rdy{background:#1b6f3a;box-shadow:0 0 0 4px rgba(63,191,111,.35)}
 .row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid #8a7a55;background:#fff8e6;font-size:14px}
 .note{font-size:12px;color:#666;margin-top:12px;line-height:1.7}
 
@@ -49,7 +49,7 @@ button.m{background:linear-gradient(#25894b,#1b6f3a);box-shadow:0 3px 8px rgba(2
 <div class="frame"><div id="paper"></div></div>
 <div id="heard"></div><div id="st">اضغط الزر وابدأ القراءة</div>
 <button class="m" id="mic">🎙 ابدأ التسميع</button>
-<div class="row"><button id="rs">من الأول</button><button id="lg">اللغة: عربي (السعودية)</button><button id="bs">بسملة: مفعّلة</button></div>
+<div class="row"><button id="rs">من الأول</button><button id="lg">اللغة: عربي (السعودية)</button><button id="bs">بسملة: مقفولة</button></div>
 <div class="note">تجربة خاصة. المتصفح بيسمع من الميكروفون ويحوّل الكلام لنص عن طريق خدمة جوجل (محتاج إنترنت). دقتها مع التلاوة والمد والتجويد مش مضمونة. النص مكتوب من الذاكرة ولازم يتراجع على المصحف قبل أي استخدام جدي.</div>
 <script>
 var SURAHS={
@@ -65,19 +65,19 @@ function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}
 function same(h,e){return h===e}
 var MINC=0.45;
 /* tokens: [{w,unsure}] ; exact letter match only; stops at an unsure word */
-function align(tokens,exp,start,lastOpen){var p=start,bad=[],lb=false,uns=null;for(var i=0;i<tokens.length;i++){if(p>=exp.length)break;var t=tokens[i];if(same(t.w,exp[p])){if(t.unsure){uns=t.w;lb=true;break}p++;lb=false}else if(!(lastOpen&&i==tokens.length-1)){bad.push(t.w);lb=true}}return{p:p,bad:bad,lastBad:lb,unsure:uns}}
+function align(tokens,exp,start,lastOpen){var p=start,bad=[],lb=false,uns=null;for(var i=0;i<tokens.length;i++){if(p>=exp.length)break;var t=tokens[i];if(same(t.w,exp[p])||(exp[p].length<=3&&t.alts&&t.alts.indexOf(exp[p])>=0)){if(t.unsure){uns=t.w;lb=true;break}p++;lb=false}else if(!(lastOpen&&i==tokens.length-1)){bad.push(t.w);lb=true}}return{p:p,bad:bad,lastBad:lb,unsure:uns}}
 function words_(t){return norm(t).split(' ').filter(Boolean)}
 var prevI=[];
 /* res: [{text,conf,final,alts:[{text,conf}]}]. Drops cumulative duplicates, keeps only stable interim words, flags finals with low confidence or disagreeing alternatives */
 function toks(res){var items=[];for(var i=0;i<res.length;i++){var n=norm(res[i].text);if(i+1<res.length){var nb=norm(res[i+1].text);if(n&&nb.indexOf(n)==0)continue}items.push(res[i])}
  var out=[];items.forEach(function(r){var w=words_(r.text);
   if(r.final){var low=r.conf>0&&r.conf<MINC;var un=w.map(function(){return low});
-   (r.alts||[]).forEach(function(a){if(a.conf>=0.2){var aw=words_(a.text);if(aw.length==w.length)for(var j=0;j<w.length;j++)if(aw[j]!==w[j])un[j]=true}});
-   w.forEach(function(x,j){out.push({w:x,unsure:un[j]})});prevI=[]}
+   var al=w.map(function(){return[]});(r.alts||[]).forEach(function(a){var aw=words_(a.text);if(aw.length==w.length)for(var j=0;j<w.length;j++){if(aw[j]!==w[j]){al[j].push(aw[j]);if(a.conf>=0.2&&w[j].length>3)un[j]=true}}});
+   w.forEach(function(x,j){out.push({w:x,unsure:un[j],alts:al[j]})});prevI=[]}
   else{var k=0;while(k<w.length&&k<prevI.length&&prevI[k]===w[k])k++;prevI=w;w.slice(0,k).forEach(function(x){out.push({w:x,unsure:false})})}});
  return out}
 window.QM={norm:norm,same:same,align:align,toks:toks};
-var cur='ikhlas',useB=true,lang='ar-SA',words=[],ptr=0,listening=false,rec=null,base=0,sessionOpen=false;
+var skipN=0,cur='ikhlas',useB=false,lang='ar-SA',words=[],ptr=0,listening=false,rec=null,base=0,sessionOpen=false;
 var shown0=0;function build(){var S=SURAHS[cur];var vs=S.v.slice();if(S.b||useB)vs.unshift(BASM);words=[];vs.forEach(function(t,vi){var ws=t.split(' ');ws.forEach(function(w,wi){words.push({t:w,n:norm(w),v:vi,last:wi==ws.length-1})})});ptr=0;base=0;shown=0;render();}
 var shown=0;function render(bad){if(ptr<shown)shown=ptr;var h='',pv=-1;words.forEach(function(w,i){if(w.v!=pv&&pv>=0){}pv=w.v;
  var cls='w'+(i<ptr?'':' h')+(i==ptr?' cur':'')+(i<ptr&&i>=shown?' pop':'');if(i==ptr&&bad)cls+=' bad';
@@ -87,20 +87,20 @@ var shown=0;function render(bad){if(ptr<shown)shown=ptr;var h='',pv=-1;words.for
  if(ptr>=words.length&&words.length){st('ما شاء الله، خلّصت السورة ✓')}}
 function st(t){document.getElementById('st').textContent=t}
 function chips(){var c=document.getElementById('chips');c.innerHTML='';Object.keys(SURAHS).forEach(function(k){var b=document.createElement('button');b.className='chip'+(k==cur?' on':'');b.textContent=SURAHS[k].n;b.onclick=function(){cur=k;chips();build()};c.appendChild(b)})}
-function onres(e){var res=[],lastFinal=true;for(var i=0;i<e.results.length;i++){var R=e.results[i],al=[];for(var j=0;j<R.length;j++)al.push({text:R[j].transcript,conf:R[j].confidence||0});res.push({text:R[0].transcript,conf:R[0].confidence||0,final:R.isFinal,alts:al.slice(1)});lastFinal=R.isFinal}
- var t=toks(res);var r=align(t,words.map(function(w){return w.n}),base,!lastFinal);
+function onres(e){var res=[],lastFinal=true;for(var i=skipN;i<e.results.length;i++){var R=e.results[i],al=[];for(var j=0;j<R.length;j++)al.push({text:R[j].transcript,conf:R[j].confidence||0});res.push({text:R[0].transcript,conf:R[0].confidence||0,final:R.isFinal,alts:al.slice(1)});lastFinal=R.isFinal}
+ var t=toks(res);if(ptr==0&&t.length&&!SURAHS[cur].b){var f0=t[0].w,b0=(f0==='بسم'),sv=norm(SURAHS[cur].v[0].split(' ')[0]);if(b0!==useB&&(b0||f0===sv)){useB=b0;document.getElementById('bs').textContent='بسملة: '+(useB?'مفعّلة':'مقفولة');build()}}var r=align(t,words.map(function(w){return w.n}),base,!lastFinal);
  ptr=r.p;if(ptr>=words.length){listening=false;mic();try{rec.stop()}catch(x){}}
  var hd=document.getElementById('heard');
- if(r.unsure&&ptr<words.length){hd.textContent='مش متأكد من «'+r.unsure+'»، قولها تاني بوضوح';render(true);try{rec.stop()}catch(x){}}
- else if(r.lastBad&&ptr<words.length){hd.textContent='سمعت: '+r.bad[r.bad.length-1]+' (مش الكلمة المطلوبة، قولها تاني)';render(true)}
+ if(r.unsure&&ptr<words.length){hd.textContent='مش متأكد من «'+r.unsure+'»، قولها تاني بوضوح';render(true);skipN=e.results.length;base=ptr;prevI=[]}
+ else if(r.lastBad&&ptr<words.length){if(ptr==0){hd.textContent='لسه مسمعتش أول كلمة صح، ابدأ من أول السورة';render()}else{hd.textContent='سمعت: '+r.bad[r.bad.length-1]+' (مش الكلمة المطلوبة، قولها تاني)';render(true)}}
  else{hd.textContent='';render()}}
 function start(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){st('المتصفح ده مش بيدعم التعرف على الصوت. افتح الرابط في كروم.');return}
  rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
- rec.onstart=function(){sessionOpen=true;base=ptr;prevI=[];st('سامعك... ابدأ')};
+ rec.onstart=function(){sessionOpen=true;base=ptr;prevI=[];skipN=0;st('بجهّز الميكروفون... استنى لحظة')};rec.onaudiostart=function(){st('جاهز، قول دلوقتي ✓');document.getElementById('mic').classList.add('rdy')};
  rec.onresult=onres;
  rec.onerror=function(e){var m={'not-allowed':'الميكروفون مرفوض. اسمح له من إعدادات الموقع.','service-not-allowed':'الخدمة مش مسموحة على المتصفح ده.','network':'مفيش إنترنت أو الخدمة مش متاحة.','no-speech':'مسمعتش صوت.','audio-capture':'مفيش ميكروفون.'}[e.error];if(e.error=='not-allowed'||e.error=='service-not-allowed'||e.error=='audio-capture'||e.error=='network'){listening=false;mic()}
   if(m)st(m)};
- rec.onend=function(){sessionOpen=false;if(listening&&ptr<words.length){try{rec.lang=lang;rec.start()}catch(x){}}else{listening=false;mic()}};
+ rec.onend=function(){sessionOpen=false;document.getElementById('mic').classList.remove('rdy');if(listening&&ptr<words.length)st('بجهّز الميكروفون... استنى لحظة');if(listening&&ptr<words.length){try{rec.lang=lang;rec.start()}catch(x){}}else{listening=false;mic()}};
  try{rec.start()}catch(x){}}
 function mic(){var b=document.getElementById('mic');b.className='m'+(listening?' on':'');b.textContent=listening?'⏹ وقّف':'🎙 ابدأ التسميع'}
 document.getElementById('mic').onclick=function(){if(listening){listening=false;try{rec.stop()}catch(x){}mic();st('وقفت')}else{listening=true;mic();start()}};
