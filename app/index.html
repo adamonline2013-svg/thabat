@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=20;
+  window.WEB_V=21;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -1106,6 +1106,8 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
       const h=await fetch(PURL+'?t='+Date.now(),{cache:'no-store'}); if(!h.ok) return false; const html=await h.text();
       if(html.length<50000 || html.indexOf('</html>')<0 || html.indexOf('window.WEB_V='+nv)<0) return false;
       localStorage.setItem('ota_html',html); localStorage.setItem('ota_v',String(nv)); localStorage.setItem('ota_try','0'); pending=true; got=true;
+      /* apply right away unless the adhan is playing or the page is hidden; then it applies when the user comes back */
+      try{ const ad=document.getElementById('adhan'); if(!document.hidden && (!ad || ad.paused)){ pending=false; setTimeout(function(){ location.reload(); },700); } }catch(e){}
     }catch(e){} return got; }
   window.__otaCheck=otaCheck; window.__otaClear=()=>{pending=false;};
   setTimeout(otaCheck,4000);
