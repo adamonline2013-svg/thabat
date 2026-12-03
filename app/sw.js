@@ -1,10 +1,12 @@
 /* ثَبات - Thabat service worker */
-const CACHE = 'thabat-v10';
+const CACHE = 'thabat-v11';
 const SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon.svg',
+  './icons/logo-emblem.png',
+  './icons/logo-full.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070707">
+<meta name="theme-color" content="#000000">
 <script>try{var _t=JSON.parse(localStorage.getItem("thabat_theme")||"null");if(_t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,19 +14,19 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 @font-face{font-family:'Cairo';src:url('fonts/Cairo.ttf') format('truetype');font-weight:200 1000;font-display:swap}
-@font-face{font-family:'Amiri';src:url('fonts/Amiri-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Amiri';src:url('fonts/Amiri-Regular.ttf') format('truetype');font-weight:600;font-display:swap}
 @font-face{font-family:'Amiri';src:url('fonts/Amiri-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 @font-face{font-family:'Marhey';src:url('fonts/Marhey.ttf') format('truetype-variations');font-weight:300 700;font-display:swap}
 :root{
-  --bg:#070707; --bg2:#0e0e0e; --card:#121212; --line:#242424; --bg-rgb:7 7 7;
-  --red:#ffffff; --red-dark:#bdbdbd; --red-soft:rgba(255,255,255,.10); --acc-rgb:255 255 255; --on-acc:#111111;
-  --txt:#f6f6f6; --mut:#a8a8a8; --gold:#d8b36a;
-  --g1:#161616; --g2:#0d0d0d; --dotb:#3a3a3a; --card2:#1a1a1a; --card3:#181818; --line2:#2a2a2a; --line3:#1c1c1c; --bar:#222;
+  --bg:#000000; --bg2:#090b09; --card:#0d100e; --line:#27221a; --bg-rgb:0 0 0;
+  --red:#e3b95c; --red-dark:#b8903a; --red-soft:rgba(227,185,92,.12); --acc-rgb:227 185 92; --on-acc:#1a1306; --title:#d02a2a; --green:#1f7a4d; --green-d:#0f3d2a;
+  --txt:#f6f6f6; --mut:#d6d6d6; --gold:#e3b95c;
+  --g1:#0b1a12; --g2:#050605; --dotb:#3a3326; --card2:#121714; --card3:#101411; --line2:#2d271c; --line3:#1a1812; --bar:#222;
 }
 html[data-theme="light"]{
   --bg:#ffffff; --bg2:#f4f4f4; --card:#f6f6f6; --line:#dcdcdc; --bg-rgb:255 255 255;
-  --red:#111111; --red-dark:#444444; --red-soft:rgba(0,0,0,.06); --acc-rgb:17 17 17; --on-acc:#ffffff;
-  --txt:#111111; --mut:#555555;
+  --red:#9a7421; --red-dark:#6f5214; --red-soft:rgba(154,116,33,.10); --acc-rgb:154 116 33; --on-acc:#ffffff; --title:#b3201f; --green:#1b7a4d; --green-d:#d9efe3;
+  --txt:#111111; --mut:#333333;
   --g1:#ffffff; --g2:#f2f2f2; --dotb:#b5b5b5; --card2:#ececec; --card3:#ffffff; --line2:#cfcfcf; --line3:#e6e6e6; --bar:#dddddd;
 }
 /* SVG attribute colors follow the theme */
@@ -45,7 +45,7 @@ body{
   font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:var(--bg); color:var(--txt); min-height:100vh;
   display:flex; flex-direction:column; align-items:center;
-  padding-bottom:64px; overflow-x:hidden;
+  padding-bottom:64px; overflow-x:hidden; font-weight:600;
 }
 /* ---- subtle ramadan decor ---- */
 .decor{position:fixed; inset:0; pointer-events:none; z-index:0;}
@@ -60,8 +60,10 @@ body{
 
 header.apphead{text-align:center; padding:118px 0 10px;}
 header.apphead .mark{width:64px; height:64px; margin:0 auto 10px; display:block;}
-h1.brand{font-weight:900; font-size:calc(34px * var(--fs,1)); letter-spacing:.5px}
-h1.brand span{color:var(--red)}
+h1.brand{font-weight:900; text-shadow:0 0 12px rgba(208,42,42,.35); font-size:calc(34px * var(--fs,1)); letter-spacing:.5px}
+h1.brand{color:var(--title)} h1.brand span{color:var(--red)}
+header.apphead .mark{width:104px;height:104px;object-fit:contain;mix-blend-mode:screen}
+.tagline{color:var(--red)!important;opacity:1;font-weight:700}
 .tagline{color:var(--mut); font-size:calc(14px * var(--fs,1)); margin-top:2px}
 
 .screen{display:none; animation:fade .25s ease}
@@ -80,12 +82,12 @@ h1.brand span{color:var(--red)}
 .opt:hover{border-color:var(--red-dark)}
 .opt .ic{
   width:64px; height:64px; flex:0 0 64px; border-radius:16px;
-  background:var(--red-soft); border:1px solid rgb(var(--acc-rgb) / .35);
+  background:var(--green-d); border:1px solid rgb(var(--acc-rgb) / .45);
   display:flex; align-items:center; justify-content:center;
 }
 .opt .ic svg{width:34px; height:34px}
 .opt h2{font-size:calc(24px * var(--fs,1)); font-weight:700}
-.opt p{color:var(--mut); font-size:calc(13px * var(--fs,1)); margin-top:2px}
+.opt p{color:var(--mut); font-weight:600; font-size:calc(14px * var(--fs,1)); margin-top:2px}
 
 .backrow{margin-top:22px}
 .btn-back{
@@ -109,7 +111,7 @@ h1.brand span{color:var(--red)}
 .sheikh.sel{border-color:var(--red); background:var(--red-soft)}
 .sheikh.sel .dot{border-color:var(--red)}
 .sheikh.sel .dot::after{content:''; position:absolute; inset:4px; border-radius:50%; background:var(--red)}
-.sheikh small{display:block; color:var(--mut); font-weight:400; font-size:calc(12.5px * var(--fs,1))}
+.sheikh small{display:block; color:var(--mut); font-weight:600; font-size:calc(12.5px * var(--fs,1))}
 
 .btn{
   display:block; width:100%; border:none; cursor:pointer; font-family:inherit;
@@ -211,14 +213,10 @@ footer b{color:var(--red)}
 </head>
 <body>
 
-<div id="splash" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s">
-  <svg width="76" height="76" viewBox="0 0 64 64" aria-hidden="true">
-    <rect x="2" y="2" width="60" height="60" rx="16" fill="#0e0e0e" stroke="#e02424" stroke-width="2.5"/>
-    <path d="M42 14a17 17 0 1 0 7 31A20 20 0 0 1 42 14z" fill="#e02424"/>
-    <path d="M45 22 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 z" fill="#f6f6f6"/>
-  </svg>
-  <div style="font-weight:900;font-size:calc(30px * var(--fs,1))">ثَبات <span style="color:var(--red)">·</span> <span style="color:var(--red)">Thabat</span></div>
-  <div style="color:var(--mut);font-size:calc(16px * var(--fs,1));margin-top:6px;font-family:'Marhey','Cairo',sans-serif;font-weight:600">تصميم ادم احمد</div>
+<div id="splash" style="position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .5s">
+  <img src="icons/logo-full.png" alt="" style="width:min(78vw,340px);height:auto">
+  <div style="color:var(--mut);font-size:calc(16px * var(--fs,1));font-family:'Marhey','Cairo',sans-serif;font-weight:600">تصميم ادم احمد</div>
+</div>
 </div>
 <script>
 (function(){
@@ -267,11 +265,7 @@ footer b{color:var(--red)}
 </svg>
 
 <header class="apphead">
-  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-    <rect x="2" y="2" width="60" height="60" rx="16" fill="#0e0e0e" stroke="#e02424" stroke-width="2.5"/>
-    <path d="M42 14a17 17 0 1 0 7 31A20 20 0 0 1 42 14z" fill="#e02424"/>
-    <path d="M45 22 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 z" fill="#f6f6f6"/>
-  </svg>
+  <img class="mark" src="icons/logo-emblem.png" alt="">
   <h1 class="brand">ثَبات <span>·</span> Thabat</h1>
   <p class="tagline">صلاة وأذكار · بسيط وخفيف</p>
 </header>
@@ -495,7 +489,7 @@ footer b{color:var(--red)}
 
 <!-- ADHAN FULLSCREEN -->
 <div id="adhan-screen" style="display:none;position:fixed;inset:0;z-index:40;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 90px;overflow-y:auto">
-  <svg width="52" height="52" viewBox="0 0 64 64" style="margin-bottom:10px;flex:0 0 auto"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0e0e0e" stroke="#e02424" stroke-width="2.5"/><path d="M42 14a17 17 0 1 0 7 31A20 20 0 0 1 42 14z" fill="#e02424"/><path d="M45 22 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 z" fill="#f6f6f6"/></svg>
+  <img src="icons/logo-emblem.png" alt="" style="width:84px;height:84px;margin-bottom:10px;flex:0 0 auto">
   <div id="adhan-title" style="color:var(--red);font-weight:800;font-size:calc(19px * var(--fs,1));margin-bottom:18px">الأذان</div>
   <div id="adhan-text" style="font-family:'Amiri',serif;font-size:calc(27px * var(--fs,1));line-height:2.25;text-align:center;color:var(--txt)">
     اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ<br>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ<br>
@@ -1229,7 +1223,7 @@ function renderReminders(){
 function ACC(){ return document.documentElement.getAttribute('data-theme')==='light' ? '#111111' : '#ffffff'; }
 function applyTheme(t){
   if(t==='light') document.documentElement.setAttribute('data-theme','light'); else document.documentElement.removeAttribute('data-theme');
-  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', t==='light'?'#ffffff':'#070707');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', t==='light'?'#ffffff':'#000000');
   const sub=document.getElementById('th-sub'); if(sub) sub.textContent = t==='light' ? 'فاتح · شاشة بيضاء وكتابة سوداء · اضغط للتبديل' : 'داكن · اضغط للتبديل لشاشة بيضاء';
 }
 applyTheme(store.get('theme','dark'));
