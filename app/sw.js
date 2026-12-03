@@ -27,6 +27,7 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  if (/(everyayah\.com|mp3quran\.net)$/.test(new URL(e.request.url).hostname)) return; /* streamed recitations: let the browser handle ranges */
   if (/\/(content|version)\.json$/.test(new URL(e.request.url).pathname)) return;
   if (/\/mq\//.test(new URL(e.request.url).pathname)) return; /* mushaf page images: cached by the page itself */
   const url = new URL(e.request.url);

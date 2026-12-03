@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=29;
+  window.WEB_V=30;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -288,6 +288,18 @@ html.lite .tw i{animation-name:twL!important;animation-duration:3.4s!important;a
 .qr-nav{display:flex;gap:10px;margin-top:10px}
 .qr-nav button{flex:1;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-weight:800;font-size:calc(15px * var(--fs,1));cursor:pointer}
 .qr-nav button[disabled]{opacity:.35}
+
+#ql-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:0 10px 10px;pointer-events:none}
+#ql-sheet .ql-box{pointer-events:auto;max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 -8px 30px rgba(0,0,0,.45);max-height:70vh;overflow:auto}
+.ql-head{display:flex;justify-content:space-between;align-items:center;font-size:calc(18px * var(--fs,1));margin-bottom:8px}
+.ql-head button{background:none;border:0;color:var(--txt);font-size:20px;cursor:pointer;padding:4px 10px}
+#ql-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ql-r{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font-family:inherit;font-size:calc(16px * var(--fs,1));cursor:pointer;text-align:right}
+.ql-r small{color:var(--mut);font-size:12px}
+.ql-r.sel{border-color:var(--gold,#e8c872);background:rgba(232,200,114,.10)}
+.ql-r[disabled]{opacity:.45;cursor:default}
+.ql-st{min-height:22px;margin:10px 2px 6px;color:var(--mut);font-size:calc(14px * var(--fs,1));text-align:center}
+.ql-ctl button{width:100%;padding:13px;border-radius:14px;border:0;background:var(--gold,#e8c872);color:#1a1405;font-family:inherit;font-weight:800;font-size:calc(17px * var(--fs,1));cursor:pointer}
 </style>
 </head>
 <body>
@@ -468,6 +480,7 @@ if(window.__SKIP) throw 0;
         <p id="fs-prev" style="margin:12px 0 0;text-align:center;color:var(--mut)">بسم الله الرحمن الرحيم</p>
       </div>
     </div>
+      <p class="note" style="margin:18px 0 0">التلاوات من EveryAyah.com و MP3Quran.net، الحقوق لأصحابها</p>
       <div style="margin:18px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">التحديث</div>
       <button class="opt" id="btn-update" style="padding:16px 22px;display:none">
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
@@ -576,11 +589,15 @@ if(window.__SKIP) throw 0;
       <div class="note" id="qr-note">صفحات مصحف المدينة النبوية (طبعة ١٤٤١هـ) كما هي من مجمع الملك فهد لطباعة المصحف الشريف، من غير أي تعديل. الصفحة بتتحمّل أول مرة تفتحها وبعدها بتتحفظ على موبايلك.</div>
     </div>
     <div id="qr-readwrap" style="display:none">
-      <div class="qr-bar"><button id="qr-idx">الفهرس</button><button id="qr-zoom">تكبير</button><button class="qr-pn" id="qr-pn"></button></div>
+      <div class="qr-bar"><button id="qr-idx">الفهرس</button><button id="qr-zoom">تكبير</button><button id="qr-listen">🎧 استمع</button><button class="qr-pn" id="qr-pn"></button></div>
       <div class="qr-view" id="qr-view"><img id="qr-img" alt="" draggable="false"><div class="qr-msg" id="qr-msg" style="display:none"></div></div>
       <div class="qr-nav"><button id="qr-next">الصفحة اللي بعدها ←</button><button id="qr-prev">→ الصفحة اللي قبلها</button></div>
       <div class="note">مصحف المدينة النبوية · مجمع الملك فهد لطباعة المصحف الشريف</div>
     </div>
+    <div id="ql-sheet" style="display:none"><div class="ql-box"><div class="ql-head"><b>استمع</b><button id="ql-x" aria-label="إغلاق">✕</button></div>
+      <div id="ql-list"></div>
+      <div class="ql-st" id="ql-st"></div>
+      <div class="ql-ctl"><button id="ql-play">▶ شغّل</button></div></div></div>
   </section>
   <section id="s-rajab" class="screen">
     <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
@@ -1852,14 +1869,14 @@ if(window.__SKIP) throw 0;
     p=Math.max(1,Math.min(604,p|0)); cur=p; const my=++tok;
     try{ localStorage.setItem('qr_page',String(p)); }catch(e){}
     LW.style.display='none'; RW.style.display='block'; zoom=0; applyZoom(); VIEW.scrollLeft=0;
-    document.getElementById('qr-pn').textContent='صفحة '+AD(p);
+    document.getElementById('qr-pn').textContent='صفحة '+AD(p); if(window.__qrL) window.__qrL.page(p);
     document.getElementById('qr-prev').disabled=p===1; document.getElementById('qr-next').disabled=p===604;
     MSG.style.display='flex'; MSG.textContent='بنحمّل الصفحة...';
     window.scrollTo({top:0});
     try{ const s=await getSrc(p); if(my!==tok) return; IMG.onload=()=>{ if(my===tok) MSG.style.display='none'; }; IMG.src=s; prefetch(p); }
     catch(e){ if(my===tok){ MSG.style.display='flex'; MSG.textContent='محتاج إنترنت عشان تتحمّل الصفحة دي. افتح النت وارجع تاني.'; } }
   }
-  function toList(){ RW.style.display='none'; LW.style.display='block'; window.scrollTo({top:0}); }
+  function toList(){ if(window.__qrL) window.__qrL.stop(); RW.style.display='none'; LW.style.display='block'; window.scrollTo({top:0}); }
   function saved(){ const v=parseInt(localStorage.getItem('qr_page')||'1',10); return (v>=1&&v<=604)?v:1; }
   function drawList(){
     const k=strip(Q.value).trim(); let h='';
@@ -1892,6 +1909,74 @@ if(window.__SKIP) throw 0;
     upd(); await Promise.all([w(),w(),w(),w()]);
     dl.textContent=fail? 'خلص مع '+AD(fail)+' صفحات فشلوا · اضغط تحاول تاني' : 'تم · كل الصفحات على موبايلك ✓'; dling=false;
   });
+
+/* ---- listen: streamed recitations (EveryAyah page files, MP3Quran surah files). Nothing is bundled or re-hosted. ---- */
+const PSUR=[1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 23, 23, 23, 23, 23, 23, 23, 23, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 25, 25, 25, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 29, 29, 30, 30, 30, 30, 30, 30, 31, 31, 31, 31, 32, 32, 32, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 34, 34, 34, 34, 34, 34, 34, 35, 35, 35, 35, 35, 35, 36, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 37, 38, 38, 38, 38, 38, 38, 39, 39, 39, 39, 39, 39, 39, 39, 39, 40, 40, 40, 40, 40, 40, 40, 40, 40, 41, 41, 41, 41, 41, 41, 42, 42, 42, 42, 42, 42, 42, 43, 43, 43, 43, 43, 43, 44, 44, 44, 45, 45, 45, 45, 46, 46, 46, 46, 47, 47, 47, 47, 48, 48, 48, 48, 48, 49, 49, 50, 50, 50, 51, 51, 51, 52, 52, 53, 53, 53, 54, 54, 54, 55, 55, 55, 56, 56, 56, 57, 57, 57, 57, 58, 58, 58, 58, 59, 59, 59, 60, 60, 60, 61, 62, 62, 63, 64, 64, 65, 65, 66, 66, 67, 67, 67, 68, 68, 69, 69, 70, 70, 71, 72, 72, 73, 73, 74, 74, 75, 76, 76, 77, 78, 78, 79, 80, 80, 82, 83, 83, 84, 86, 87, 88, 89, 90, 92, 94, 96, 98, 100, 103, 106, 109, 112], SPG=[[1, 1, 1], [2, 2, 49], [3, 50, 76], [4, 77, 106], [5, 106, 127], [6, 128, 150], [7, 151, 176], [8, 177, 186], [9, 187, 207], [10, 208, 221], [11, 221, 235], [12, 235, 248], [13, 249, 255], [14, 255, 261], [15, 262, 267], [16, 267, 281], [17, 282, 293], [18, 293, 304], [19, 305, 312], [20, 312, 321], [21, 322, 331], [22, 332, 341], [23, 342, 349], [24, 350, 359], [25, 359, 366], [26, 367, 376], [27, 377, 385], [28, 385, 396], [29, 396, 404], [30, 404, 410], [31, 411, 414], [32, 415, 417], [33, 418, 427], [34, 428, 434], [35, 434, 440], [36, 440, 445], [37, 446, 452], [38, 453, 458], [39, 458, 467], [40, 467, 476], [41, 477, 482], [42, 483, 489], [43, 489, 495], [44, 496, 498], [45, 499, 502], [46, 502, 506], [47, 507, 510], [48, 511, 515], [49, 515, 517], [50, 518, 520], [51, 520, 523], [52, 523, 525], [53, 526, 528], [54, 528, 531], [55, 531, 534], [56, 534, 537], [57, 537, 541], [58, 542, 545], [59, 545, 548], [60, 549, 551], [61, 551, 552], [62, 553, 554], [63, 554, 555], [64, 556, 557], [65, 558, 559], [66, 560, 561], [67, 562, 564], [68, 564, 566], [69, 566, 568], [70, 568, 570], [71, 570, 571], [72, 572, 573], [73, 574, 575], [74, 575, 577], [75, 577, 578], [76, 578, 580], [77, 580, 581], [78, 582, 583], [79, 583, 584], [80, 585, 586], [81, 586, 586], [82, 587, 587], [83, 587, 589], [84, 589, 590], [85, 590, 590], [86, 591, 591], [87, 591, 592], [88, 592, 593], [89, 593, 594], [90, 594, 595], [91, 595, 595], [92, 595, 596], [93, 596, 596], [94, 596, 597], [95, 597, 597], [96, 597, 598], [97, 598, 598], [98, 598, 599], [99, 599, 599], [100, 599, 600], [101, 600, 600], [102, 600, 600], [103, 601, 601], [104, 601, 601], [105, 601, 601], [106, 602, 602], [107, 602, 602], [108, 602, 602], [109, 603, 603], [110, 603, 603], [111, 603, 603], [112, 604, 604], [113, 604, 604], [114, 604, 604]];
+const HZ_MISSING={2:1,3:1,4:1,5:1,7:1,9:1,10:1,11:1,16:1,23:1,24:1,26:1,27:1,28:1,33:1,48:1,58:1,59:1,60:1,62:1,64:1,65:1,66:1};
+const EV='https://everyayah.com/data/', MQ='https://cdn.mp3quran.net/audio/';
+const RECS=[
+ {id:'husary',n:'محمود خليل الحصري',t:'p',f:'Husary_128kbps'},
+ {id:'minshawy',n:'محمد صديق المنشاوي',t:'p',f:'Minshawy_Murattal_128kbps'},
+ {id:'basit',n:'عبد الباسط عبد الصمد',t:'p',f:'Abdul_Basit_Murattal_192kbps'},
+ {id:'alafasy',n:'مشاري العفاسي',t:'p',f:'Alafasy_128kbps'},
+ {id:'sudais',n:'عبد الرحمن السديس',t:'p',f:'Abdurrahmaan_As-Sudais_192kbps'},
+ {id:'banna',n:'محمود علي البنا',t:'p',f:'mahmoud_ali_al_banna_32kbps',note:'جودة الصوت أقل'},
+ {id:'luhaidan',n:'محمد اللحيدان',t:'s',f:'muhammad-luhaidan/r1'},
+ {id:'hazza',n:'هزاع البلوشي',t:'s',f:'hazza-balushi/r1'}
+];
+const SH=document.getElementById('ql-sheet'), QL=document.getElementById('ql-list'), QST=document.getElementById('ql-st'), QP=document.getElementById('ql-play');
+const A=new Audio(); A.preload='none';
+let recId=localStorage.getItem('qr_rec')||'husary'; if(!RECS.some(r=>r.id===recId)) recId='husary';
+let playing=false, switching=false, curKey=null, force=null, shownSurah=null;
+const rec=()=>RECS.find(r=>r.id===recId);
+const pad3=n=>String(n).padStart(3,'0');
+const surahOf=p=>force||PSUR[p-1];
+function avail(r,p){ const S=surahOf(p); return !(r.id==='hazza' && HZ_MISSING[S]); }
+function srcOf(r,p){ return r.t==='p' ? EV+r.f+'/PageMp3s/Page'+pad3(p)+'.mp3' : MQ+r.f+'/'+pad3(surahOf(p))+'.mp3'; }
+function keyOf(r,p){ return r.t==='p' ? r.id+':p'+p : r.id+':s'+surahOf(p); }
+function stat(t){ QST.textContent=t; }
+function describe(){
+  const r=rec(); if(!avail(r,cur)) return 'غير متوفر لهذا القارئ';
+  return r.t==='p' ? 'صفحة '+AD(cur)+' · '+r.n : 'تلاوة السورة كاملة · سورة '+SUR[surahOf(cur)-1][0]+' · '+r.n;
+}
+function drawRecs(){
+  QL.innerHTML=RECS.map(r=>{ const ok=avail(r,cur); const sub=!ok?'غير متوفر لهذا القارئ':(r.t==='p'?'صفحة بصفحة':'تلاوة السورة كاملة')+(r.note?' · '+r.note:'');
+    return '<button class="ql-r'+(r.id===recId?' sel':'')+'" data-r="'+r.id+'"'+(ok?'':' disabled')+'><span>'+r.n+'</span><small>'+sub+'</small></button>'; }).join('');
+}
+function ui(){ QP.textContent=playing?'⏸ إيقاف مؤقت':'▶ شغّل'; document.getElementById('qr-listen').textContent=playing?'🎧 شغّال':'🎧 استمع'; }
+function stopAudio(){ playing=false; switching=false; try{ A.pause(); }catch(e){} ui(); }
+function start(){
+  const r=rec(); drawRecs();
+  if(!avail(r,cur)){ stopAudio(); stat('غير متوفر لهذا القارئ'); return; }
+  if(!navigator.onLine){ stopAudio(); stat('محتاج نت عشان تسمع'); return; }
+  const k=keyOf(r,cur);
+  if(k!==curKey){ switching=true; A.src=srcOf(r,cur); curKey=k; }
+  playing=true; ui(); stat('بيحمّل... '+describe());
+  const pr=A.play(); if(pr&&pr.catch) pr.catch(()=>{ if(playing){ playing=false; ui(); stat(navigator.onLine?'التلاوة دي مش بتشتغل دلوقتي، جرّب قارئ تاني':'محتاج نت عشان تسمع'); } });
+}
+A.addEventListener('playing',()=>{ switching=false; playing=true; ui(); stat(describe()); });
+A.addEventListener('waiting',()=>{ if(playing) stat('بيحمّل...'); });
+A.addEventListener('error',()=>{ if(!playing) return; playing=false; ui(); curKey=null; stat(navigator.onLine?'التلاوة دي مش بتشتغل دلوقتي، جرّب قارئ تاني':'محتاج نت عشان تسمع'); });
+A.addEventListener('pause',()=>{ if(playing && !A.ended && !switching){ playing=false; ui(); } });
+A.addEventListener('ended',()=>{
+  const r=rec();
+  if(r.t==='p'){ if(cur<604){ open(cur+1); } else stopAudio(); return; }
+  const S=surahOf(cur); if(S>=114){ stopAudio(); return; }
+  force=S+1; playing=true; curKey=null; open(SPG[S][1]);
+});
+function page(p){
+  if(SH.style.display!=='none') drawRecs();
+  if(!playing){ force=null; return; }
+  const r=rec(); const ok=avail(r,p);
+  if(!ok){ force=null; stopAudio(); stat('غير متوفر لهذا القارئ'); return; }
+  const k=keyOf(r,p); force=null;
+  if(k!==curKey) start();
+}
+document.getElementById('qr-listen').addEventListener('click',()=>{ const show=SH.style.display==='none'; SH.style.display=show?'block':'none'; if(show){ drawRecs(); stat(playing?describe():''); ui(); } });
+document.getElementById('ql-x').addEventListener('click',()=>{ SH.style.display='none'; });
+QL.addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b||b.disabled) return; recId=b.dataset.r; try{ localStorage.setItem('qr_rec',recId); }catch(x){} curKey=null; drawRecs(); if(playing) start(); else stat(describe()); });
+QP.addEventListener('click',()=>{ if(playing){ stopAudio(); stat('متوقف'); } else start(); });
+window.__qrL={page:page,stop:()=>{ stopAudio(); SH.style.display='none'; curKey=null; }};
   document.querySelector('[data-go="s-quran"]').addEventListener('click',enter);
   if(location.hash==='#/quran') enter();
   window.__qr={open:open,cur:()=>cur};
