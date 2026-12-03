@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ثبات - الأرقام</title>
+<style>body{background:#000;color:#fff;font-family:system-ui,Arial,sans-serif;margin:0;padding:20px;max-width:480px;margin:auto}h1{font-size:22px}.c{background:#111;border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}.c b{font-size:30px;color:#f5c542}.d{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222}small{color:#999}</style></head><body>
+<h1>ثبات · عدد المستخدمين</h1><small>أرقام بس، من غير أي أسماء</small>
+<div class="c"><span>اللي نزّلوا التطبيق (إجمالي)</span><b id="i">…</b></div>
+<div class="c"><span>فتحوه النهارده</span><b id="d">…</b></div>
+<div class="c"><span>فتحوه الأسبوع ده</span><b id="w">…</b></div>
+<div class="c"><span>فتحوه الشهر ده</span><b id="m">…</b></div>
+<h2 style="font-size:17px">آخر ١٤ يوم</h2><div id="l"></div>
+<p><small>الأرقام بتشمل بس اللي شغّال عندهم التحديث الأخير. مسح بيانات التطبيق أو إعادة التثبيت بيتعد تثبيت جديد.</small></p>
+<script>
+var NS='th82bd37f7864cb9c3b30f',B='https://abacus.jasoncameron.dev/get/';
+function pad(n){return (n<10?'0':'')+n}
+function wk(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-W'+pad(Math.ceil(((t-y0)/864e5+1)/7))}
+function dk(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function g(k){return fetch(B+NS+'/'+k,{cache:'no-store'}).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return '؟'})}
+var n=new Date();
+g('installs').then(function(v){i.textContent=v});
+g('day-'+dk(n)).then(function(v){d.textContent=v});
+g('week-'+wk(n)).then(function(v){w.textContent=v});
+g('month-'+n.getFullYear()+'-'+pad(n.getMonth()+1)).then(function(v){m.textContent=v});
+for(let k=0;k<14;k++){var x=new Date(n.getFullYear(),n.getMonth(),n.getDate()-k);let key=dk(x);let row=document.createElement('div');row.className='d';row.innerHTML='<span>'+key+'</span><b></b>';l.appendChild(row);g('day-'+key).then(function(v){row.lastChild.textContent=v})}
+</script></body></html>

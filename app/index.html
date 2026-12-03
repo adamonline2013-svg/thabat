@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=21;
+  window.WEB_V=22;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -426,6 +426,9 @@ if(window.__SKIP) throw 0;
         </span>
         <span><h2 style="font-size:calc(19px * var(--fs,1))" id="upd-title">تحديث</h2><p id="upd-sub">اضغط عشان تشوف لو في نسخة جديدة</p></span>
       </button>
+      <div style="margin:18px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">عدّاد مجهول</div>
+      <button class="opt" id="btn-cnt" style="padding:16px 22px"><span><h2 style="font-size:calc(19px * var(--fs,1))" id="cnt-title">عدّاد المستخدمين: شغّال</h2><p id="cnt-sub">اضغط عشان توقفه</p></span></button>
+      <p class="note" style="margin:6px 0 18px">عدّاد مجهول لعدد المستخدمين من غير أي بيانات شخصية. مفيش اسم ولا رقم ولا موقع بيتبعت، بس إن التطبيق اتفتح.</p>
   </section>
 
   <!-- QIBLA -->
@@ -1650,6 +1653,28 @@ if(window.__SKIP) throw 0;
     stg.addEventListener('click',e=>{ const r=stg.getBoundingClientRect(); go((e.clientX-r.left)<r.width/2?1:-1); });
     if(location.hash==='#/stories'){ openCover(); }
   }
+})();
+</script>
+<script>
+if(window.__SKIP) throw 0;
+(function(){
+  /* anonymous user counter: only plain counter hits leave the phone (no id, name, number or location) */
+  var NS='th82bd37f7864cb9c3b30f', BASE='https://abacus.jasoncameron.dev/hit/', LS=localStorage;
+  function on(){ return LS.getItem('cnt_off')!=='1'; }
+  function hit(key,flag){ try{ if(LS.getItem(flag)) return; fetch(BASE+NS+'/'+key,{cache:'no-store'}).then(function(r){ if(r.ok) LS.setItem(flag,'1'); }).catch(function(){}); }catch(e){} }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function wk(d){ var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); var dn=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-dn); var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()+'-W'+pad(Math.ceil(((t-y0)/864e5+1)/7)); }
+  function run(){
+    if(!on()) return; var d=new Date();
+    hit('installs','cnt_i');
+    var day=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    hit('day-'+day,'cnt_d_'+day); hit('week-'+wk(d),'cnt_w_'+wk(d)); hit('month-'+d.getFullYear()+'-'+pad(d.getMonth()+1),'cnt_m_'+d.getFullYear()+'-'+pad(d.getMonth()+1));
+    try{ for(var i=LS.length-1;i>=0;i--){ var k=LS.key(i); if(k&&k.indexOf('cnt_d_')===0&&k!=='cnt_d_'+day) LS.removeItem(k); } }catch(e){}
+  }
+  function paint(){ var t=document.getElementById('cnt-title'),u=document.getElementById('cnt-sub'); if(!t) return; t.textContent='عدّاد المستخدمين: '+(on()?'شغّال':'مقفول'); u.textContent=on()?'اضغط عشان توقفه':'اضغط عشان تشغله'; }
+  var b=document.getElementById('btn-cnt'); if(b) b.addEventListener('click',function(){ LS.setItem('cnt_off',on()?'1':'0'); paint(); if(on()) run(); });
+  paint(); setTimeout(run,5000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) run(); });
 })();
 </script>
 </body>
