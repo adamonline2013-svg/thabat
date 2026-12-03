@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=27;
+  window.WEB_V=28;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -272,6 +272,22 @@ header.rajab-cover{padding:0 0 6px;width:100%;max-width:520px;position:relative;
 html.lite .tw b{animation-name:twc!important;animation-duration:3.15s!important;animation-timing-function:step-end!important;animation-iteration-count:infinite!important;animation-delay:var(--d)!important}
 html.lite .tw i{animation-name:twL!important;animation-duration:3.4s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}html.lite .tw i.l2{animation-duration:4.1s!important;animation-delay:-1.3s!important}
 @media (prefers-reduced-motion:reduce){.tw b,.tw i{animation:none!important;opacity:0!important}}
+
+#qr-q{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-size:calc(16px * var(--fs,1));margin-bottom:12px}
+.qr-bar{display:flex;gap:8px;margin:0 0 10px}
+.qr-bar button,.qr-bar input{flex:1;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-weight:800;font-size:calc(14px * var(--fs,1));cursor:pointer;text-align:center;min-width:0}
+.qr-bar input{font-weight:400}
+.qr-item{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--txt);font-family:inherit;cursor:pointer;text-align:right}
+.qr-n{flex:0 0 38px;height:38px;border-radius:50%;border:1px solid var(--red-dark);color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(15px * var(--fs,1))}
+.qr-nm{font-weight:800;font-size:calc(18px * var(--fs,1));flex:1}
+.qr-ct{color:var(--mut);font-size:calc(13px * var(--fs,1))}
+.qr-view{background:#fff;border-radius:12px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;min-height:60vh;position:relative}
+.qr-view img{display:block;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+.qr-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#555;font-weight:800;text-align:center;padding:20px;background:#fff}
+.qr-pn{flex:0 0 auto !important;min-width:64px;color:var(--red) !important}
+.qr-nav{display:flex;gap:10px;margin-top:10px}
+.qr-nav button{flex:1;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-weight:800;font-size:calc(15px * var(--fs,1));cursor:pointer}
+.qr-nav button[disabled]{opacity:.35}
 </style>
 </head>
 <body>
@@ -348,6 +364,12 @@ if(window.__SKIP) throw 0;
           </svg>
         </span>
         <span><h2>الصلاة</h2><p>مواقيت الصلاة والأذان بصوت شيخك المفضل</p></span>
+      </button>
+      <button class="opt" data-go="s-quran" style="padding:18px 22px">
+        <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M10 8h5"/></svg>
+        </span>
+        <span><h2 style="font-size:calc(19px * var(--fs,1))">القرآن الكريم</h2><p>مصحف المدينة النبوية · رواية حفص · ٦٠٤ صفحة</p></span>
       </button>
       <button class="opt" data-go="s-rajab" style="padding:18px 22px">
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
@@ -540,6 +562,23 @@ if(window.__SKIP) throw 0;
   </section>
 
   <!-- RAJAB HADITH -->
+  <section id="s-quran" class="screen">
+    <div class="backrow"><button class="btn-back" id="qr-back" data-go="s-home">← رجوع</button></div>
+    <div id="qr-listwrap">
+      <div class="sechead"><h2>القرآن الكريم</h2><p>مصحف المدينة النبوية · رواية حفص عن عاصم</p></div>
+      <div class="qr-bar"><button id="qr-open">افتح المصحف</button><input id="qr-pg" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة"><button id="qr-go">اذهب</button></div>
+      <input id="qr-q" type="search" placeholder="ابحث باسم السورة أو رقمها..." autocomplete="off">
+      <div id="qr-list"></div>
+      <div class="bar" style="margin-top:6px"><button id="qr-dl" class="qr-dl" style="width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit;font-weight:800;cursor:pointer">حمّل كل الصفحات للقراءة من غير نت (حوالي ٦٥ ميجا)</button></div>
+      <div class="note" id="qr-note">صفحات مصحف المدينة النبوية (طبعة ١٤٤١هـ) كما هي من مجمع الملك فهد لطباعة المصحف الشريف، من غير أي تعديل. الصفحة بتتحمّل أول مرة تفتحها وبعدها بتتحفظ على موبايلك.</div>
+    </div>
+    <div id="qr-readwrap" style="display:none">
+      <div class="qr-bar"><button id="qr-idx">الفهرس</button><button id="qr-zoom">تكبير</button><button class="qr-pn" id="qr-pn"></button></div>
+      <div class="qr-view" id="qr-view"><img id="qr-img" alt="" draggable="false"><div class="qr-msg" id="qr-msg" style="display:none"></div></div>
+      <div class="qr-nav"><button id="qr-next">الصفحة اللي بعدها ←</button><button id="qr-prev">→ الصفحة اللي قبلها</button></div>
+      <div class="note">مصحف المدينة النبوية · مجمع الملك فهد لطباعة المصحف الشريف</div>
+    </div>
+  </section>
   <section id="s-rajab" class="screen">
     <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
     <div class="sechead"><h2>أحاديث رجب</h2><p>الصحيح والحسن بس · كل حديث بدرجته ومصدره</p></div>
@@ -716,7 +755,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem('thabat_'+k, JSON.stringify(v)); }catch(e){} }
 };
 function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms); }
-const HASH = { 's-home':'#/home', 's-prayer':'#/prayer', 's-azkar':'#/azkar', 's-reminders':'#/reminders', 's-settings':'#/settings', 's-stories':'#/stories', 's-rajab':'#/rajab' };
+const HASH = { 's-home':'#/home', 's-prayer':'#/prayer', 's-azkar':'#/azkar', 's-reminders':'#/reminders', 's-settings':'#/settings', 's-stories':'#/stories', 's-rajab':'#/rajab', 's-quran':'#/quran' };
 function show(id, push){
   document.body.classList.toggle('on-home', id==='s-home');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
@@ -733,6 +772,7 @@ function routeFromHash(){
   else if(h==='#/settings') show('s-settings', false);
   else if(h==='#/stories') show('s-stories', false);
   else if(h==='#/rajab') show('s-rajab', false);
+  else if(h==='#/quran') show('s-quran', false);
   else show('s-home', false);
 }
 window.addEventListener('hashchange', routeFromHash);
@@ -1751,6 +1791,77 @@ if(window.__SKIP) throw 0;
     list.innerHTML=h;
   }
   q.addEventListener('input',draw); draw();
+})();
+
+/* Quran: printed Madinah Mushaf pages (1441 AH) from King Fahd Complex, unmodified artwork converted to WebP. Pages load on demand and are cached on the phone. */
+(function(){
+  const QB="https://adamonline2013-svg.github.io/thabat/mq/", CN='thabat-mushaf1', SUR=[["الفاتحة",1],["البقرة",2],["آل عمران",50],["النساء",77],["المائدة",106],["الأنعام",128],["الأعراف",151],["الأنفال",177],["التوبة",187],["يونس",208],["هود",221],["يوسف",235],["الرعد",249],["ابراهيم",255],["الحجر",262],["النحل",267],["الإسراء",282],["الكهف",293],["مريم",305],["طه",312],["الأنبياء",322],["الحج",332],["المؤمنون",342],["النور",350],["الفرقان",359],["الشعراء",367],["النمل",377],["القصص",385],["العنكبوت",396],["الروم",404],["لقمان",411],["السجدة",415],["الأحزاب",418],["سبإ",428],["فاطر",434],["يس",440],["الصافات",446],["ص",453],["الزمر",458],["غافر",467],["فصلت",477],["الشورى",483],["الزخرف",489],["الدخان",496],["الجاثية",499],["الأحقاف",502],["محمد",507],["الفتح",511],["الحجرات",515],["ق",518],["الذاريات",520],["الطور",523],["النجم",526],["القمر",528],["الرحمن",531],["الواقعة",534],["الحديد",537],["المجادلة",542],["الحشر",545],["الممتحنة",549],["الصف",551],["الجمعة",553],["المنافقون",554],["التغابن",556],["الطلاق",558],["التحريم",560],["الملك",562],["القلم",564],["الحاقة",566],["المعارج",568],["نوح",570],["الجن",572],["المزمل",574],["المدثر",575],["القيامة",577],["الانسان",578],["المرسلات",580],["النبإ",582],["النازعات",583],["عبس",585],["التكوير",586],["الإنفطار",587],["المطففين",587],["الإنشقاق",589],["البروج",590],["الطارق",591],["الأعلى",591],["الغاشية",592],["الفجر",593],["البلد",594],["الشمس",595],["الليل",595],["الضحى",596],["الشرح",596],["التين",597],["العلق",597],["القدر",598],["البينة",598],["الزلزلة",599],["العاديات",599],["القارعة",600],["التكاثر",600],["العصر",601],["الهمزة",601],["الفيل",601],["قريش",602],["الماعون",602],["الكوثر",602],["الكافرون",603],["النصر",603],["المسد",603],["الإخلاص",604],["الفلق",604],["الناس",604]], JUZ=[1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+  const LW=document.getElementById('qr-listwrap'), RW=document.getElementById('qr-readwrap'), L=document.getElementById('qr-list'), Q=document.getElementById('qr-q');
+  const IMG=document.getElementById('qr-img'), MSG=document.getElementById('qr-msg'), VIEW=document.getElementById('qr-view');
+  let cur=1, zoom=0, tok=0, blobs={};
+  const AD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const strip=s=>String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[آأإٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  const url=p=>QB+String(p).padStart(3,'0')+'.webp';
+  function juzOf(p){ let j=1; for(let i=0;i<30;i++) if(JUZ[i]<=p) j=i+1; return j; }
+  async function getSrc(p){
+    const u=url(p);
+    if(blobs[p]) return blobs[p];
+    let cs=null; try{ cs=await caches.open(CN); const m=await cs.match(u); if(m){ const b=await m.blob(); return blobs[p]=URL.createObjectURL(b); } }catch(e){}
+    const r=await fetch(u); if(!r.ok) throw new Error('HTTP '+r.status);
+    const c=r.clone(); const b=await r.blob();
+    if(b.size<5000) throw new Error('bad');
+    try{ if(cs) await cs.put(u,c); }catch(e){}
+    return blobs[p]=URL.createObjectURL(b);
+  }
+  function prefetch(p){ [p+1,p+2,p-1].forEach(n=>{ if(n>=1&&n<=604&&!blobs[n]) getSrc(n).catch(()=>{}); }); const keep={}; [p-1,p,p+1,p+2].forEach(n=>keep[n]=1); Object.keys(blobs).forEach(k=>{ if(!keep[k]){ try{ URL.revokeObjectURL(blobs[k]); }catch(e){} delete blobs[k]; } }); }
+  function applyZoom(){ IMG.style.width=[100,170,250][zoom]+'%'; document.getElementById('qr-zoom').textContent=['تكبير','تكبير أكتر','تصغير'][zoom]; }
+  async function open(p){
+    p=Math.max(1,Math.min(604,p|0)); cur=p; const my=++tok;
+    try{ localStorage.setItem('qr_page',String(p)); }catch(e){}
+    LW.style.display='none'; RW.style.display='block'; zoom=0; applyZoom(); VIEW.scrollLeft=0;
+    document.getElementById('qr-pn').textContent='صفحة '+AD(p);
+    document.getElementById('qr-prev').disabled=p===1; document.getElementById('qr-next').disabled=p===604;
+    MSG.style.display='flex'; MSG.textContent='بنحمّل الصفحة...';
+    window.scrollTo({top:0});
+    try{ const s=await getSrc(p); if(my!==tok) return; IMG.onload=()=>{ if(my===tok) MSG.style.display='none'; }; IMG.src=s; prefetch(p); }
+    catch(e){ if(my===tok){ MSG.style.display='flex'; MSG.textContent='محتاج إنترنت عشان تتحمّل الصفحة دي. افتح النت وارجع تاني.'; } }
+  }
+  function toList(){ RW.style.display='none'; LW.style.display='block'; window.scrollTo({top:0}); }
+  function saved(){ const v=parseInt(localStorage.getItem('qr_page')||'1',10); return (v>=1&&v<=604)?v:1; }
+  function drawList(){
+    const k=strip(Q.value).trim(); let h='';
+    SUR.forEach((x,i)=>{ if(k && strip(x[0]).indexOf(k)<0 && String(i+1)!==k && AD(i+1)!==k) return;
+      h+='<button class="qr-item" data-pg="'+x[1]+'"><span class="qr-n">'+AD(i+1)+'</span><span class="qr-nm">سورة '+x[0]+'</span><span class="qr-ct">صفحة '+AD(x[1])+' · جزء '+AD(juzOf(x[1]))+'</span></button>'; });
+    L.innerHTML=h||'<div class="note">مفيش سورة بالاسم ده</div>';
+  }
+  function enter(){ drawList(); open(saved()); }
+  L.addEventListener('click',e=>{ const b=e.target.closest('[data-pg]'); if(b) open(+b.dataset.pg); });
+  Q.addEventListener('input',drawList);
+  document.getElementById('qr-open').addEventListener('click',()=>open(saved()));
+  document.getElementById('qr-go').addEventListener('click',()=>{ const v=parseInt(document.getElementById('qr-pg').value,10); if(v>=1&&v<=604) open(v); });
+  document.getElementById('qr-next').addEventListener('click',()=>{ if(cur<604) open(cur+1); });
+  document.getElementById('qr-prev').addEventListener('click',()=>{ if(cur>1) open(cur-1); });
+  document.getElementById('qr-idx').addEventListener('click',toList);
+  document.getElementById('qr-zoom').addEventListener('click',()=>{ zoom=(zoom+1)%3; applyZoom(); });
+  document.getElementById('qr-back').addEventListener('click',e=>{ if(RW.style.display==='block'){ e.stopImmediatePropagation(); e.preventDefault(); toList(); } },true);
+  let sx=null, sy=null, lastTap=0;
+  VIEW.addEventListener('touchstart',e=>{ if(e.touches.length===1){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; } else sx=null; },{passive:true});
+  VIEW.addEventListener('touchend',e=>{
+    if(sx===null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
+    if(zoom===0 && Math.abs(dx)>70 && Math.abs(dy)<60){ if(dx>0&&cur<604) open(cur+1); else if(dx<0&&cur>1) open(cur-1); return; }
+    if(Math.abs(dx)<10&&Math.abs(dy)<10){ const t=Date.now(); if(t-lastTap<320){ zoom=(zoom+1)%3; applyZoom(); } lastTap=t; }
+  },{passive:true});
+  const dl=document.getElementById('qr-dl'); let dling=false;
+  dl.addEventListener('click',async()=>{
+    if(dling) return; dling=true; let done=0, fail=0, i=1;
+    const upd=()=>{ dl.textContent='بنحمّل... '+AD(done)+' من ٦٠٤'+(fail?' · فشل '+AD(fail):''); };
+    async function w(){ while(i<=604){ const p=i++; try{ const cs=await caches.open(CN); if(!(await cs.match(url(p)))){ const r=await fetch(url(p)); if(!r.ok) throw 0; const b=await r.clone().blob(); if(b.size<5000) throw 0; await cs.put(url(p),r); } done++; }catch(e){ fail++; } upd(); } }
+    upd(); await Promise.all([w(),w(),w(),w()]);
+    dl.textContent=fail? 'خلص مع '+AD(fail)+' صفحات فشلوا · اضغط تحاول تاني' : 'تم · كل الصفحات على موبايلك ✓'; dling=false;
+  });
+  document.querySelector('[data-go="s-quran"]').addEventListener('click',enter);
+  if(location.hash==='#/quran') enter();
+  window.__qr={open:open,cur:()=>cur};
 })();
 </script>
 </body>

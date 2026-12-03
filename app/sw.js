@@ -28,6 +28,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (/\/(content|version)\.json$/.test(new URL(e.request.url).pathname)) return;
+  if (/\/mq\//.test(new URL(e.request.url).pathname)) return; /* mushaf page images: cached by the page itself */
   const url = new URL(e.request.url);
 
   // Prayer times API: network first, cache fallback
