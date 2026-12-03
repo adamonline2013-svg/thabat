@@ -1,5 +1,5 @@
 /* ثَبات - Thabat service worker */
-const CACHE = 'thabat-v6';
+const CACHE = 'thabat-v7';
 const SHELL = [
   './',
   './index.html',
