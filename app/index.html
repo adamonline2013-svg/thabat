@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=28;
+  window.WEB_V=29;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -448,6 +448,9 @@ if(window.__SKIP) throw 0;
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">تذكير قبل كل صلاة</div>
       <div class="chips" id="fr-chips"><button class="chip" data-v="0">بدون</button><button class="chip" data-v="10">١٠ د</button><button class="chip" data-v="15">١٥ د</button><button class="chip" data-v="30">٣٠ د</button></div>
       <p class="note" style="margin:0 0 18px">إشعار يفكرك قبل كل صلاة بالمدة دي.</p>
+      <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">الصلاة على النبي يوم الجمعة</div>
+      <div class="chips" id="fs-chips"><button class="chip" data-v="1">شغّال</button><button class="chip" data-v="0">إيقاف</button></div>
+      <p class="note" style="margin:0 0 18px">يوم الجمعة من بعد أذان الفجر لحد العشاء: إشعار كل ١٠ دقايق «اللهم صلي وسلم وبارك على سيدنا محمد» بدل إشعار نص الساعة.</p>
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">المظهر</div>
       <button class="opt" id="btn-theme" style="padding:16px 22px">
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
@@ -1177,13 +1180,37 @@ function remCommitPast(){
 }
 function remOrdered(){ const shown=remShown(), seed=remSeed(); return remPool().filter(x=>!shown.has(x.id)).sort((a,b)=>remHash(a.id,seed)-remHash(b.id,seed)); }
 /* plan the next n slots (clock aligned :00 and :30). Returns [{at,title,body,id}] */
+const FRI_SAL='اللهم صلي وسلم وبارك على سيدنا محمد';
+function friOn(){ return store.get('friSal',true)!==false; }
+function friWin(d){
+  try{
+    if(d.getDay()!==5||!friOn()||!prayerState||prayerState.lat==null) return null;
+    const t=calcTimings(prayerState.lat,prayerState.lng,prayerState.method,d);
+    const mk=s=>{ const p=s.split(':'); const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1],0,0); return x; };
+    return { s:new Date(mk(t.Fajr).getTime()+5*60000), e:mk(t.Isha) };
+  }catch(e){ return null; }
+}
+function friInWin(at){ const w=friWin(at); return !!(w && at>=w.s && at<=w.e); }
+function friSeries(){
+  const out=[]; const now=Date.now();
+  for(let i=0;i<4;i++){
+    const d=new Date(now+i*86400000); const w=friWin(d); if(!w) continue;
+    let t=new Date(w.s); t.setSeconds(0,0); t.setMinutes(Math.ceil(t.getMinutes()/10)*10);
+    for(; t<=w.e; t=new Date(t.getTime()+600000)){
+      if(t.getTime()<=now+30000) continue;
+      if(t.getMinutes()===0) continue; /* the :00 slot keeps Al-Ahzab 56 */
+      out.push({at:new Date(t),title:'ثَبات · صلاة على النبي',body:FRI_SAL});
+    }
+  }
+  return out;
+}
 function remPlan(n){
   remCommitPast();
   const ord=remOrdered(); let k=0; const out=[];
   const t0=new Date(); t0.setSeconds(0,0); t0.setMinutes(t0.getMinutes()<30?30:60);
   for(let i=0;i<n;i++){
     const at=new Date(t0.getTime()+i*30*60000);
-    if(at.getMinutes()===30){ out.push({at:at,title:'ثَبات · صلاة على النبي',body:SALAWAT,id:'_s'}); continue; }
+    if(at.getMinutes()===30){ if(friInWin(at)) continue; out.push({at:at,title:'ثَبات · صلاة على النبي',body:SALAWAT,id:'_s'}); continue; }
     if(at.getDay()===5){ out.push({at:at,title:'ثَبات · يوم الجمعة',body:'﴿'+FRI_VERSE+'﴾ [الأحزاب: 56]',id:'_f'}); continue; }
     const r=ord[k++]; if(!r) continue;
     out.push({at:at,title:'ثَبات · حديث',body:r.t+(r.src?'\n('+r.src+')':''),id:r.id});
@@ -1267,8 +1294,9 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
 if(!isNativeApp){
   setInterval(()=>{
     const d=new Date(); const m=d.getMinutes();
-    if(m!==0 && m!==30) return;
-    if(m===30){ notify('ثَبات · صلاة على النبي', SALAWAT); return; }
+    if(m%10!==0) return;
+    if(m!==0 && m!==30){ if(friInWin(d)) notify('ثَبات · صلاة على النبي', FRI_SAL); return; }
+    if(m===30){ if(friInWin(d)){ notify('ثَبات · صلاة على النبي', FRI_SAL); return; } notify('ثَبات · صلاة على النبي', SALAWAT); return; }
     if(d.getDay()===5){ notify('ثَبات · يوم الجمعة','﴿'+FRI_VERSE+'﴾ [الأحزاب: 56]'); return; }
     remCommitPast(); const r=remOrdered()[0]; if(!r) return;
     const shown=remShown(); shown.add(r.id); try{ localStorage.setItem('rem_shown',JSON.stringify([...shown])); }catch(e){}
@@ -1289,6 +1317,8 @@ async function scheduleHourlyReminders(){
     const plan=remPlan(120); const notifs=[]; const sched=[];
     plan.forEach((e,i)=>{ notifs.push({ id:2000+i, title:e.title, body:e.body, iconColor:ACC(), schedule:{ at:e.at, allowWhileIdle:true }, channelId:'dhikr_hourly2' }); sched.push({at:e.at.getTime(),id:e.id}); });
     try{ localStorage.setItem('rem_sched',JSON.stringify(sched)); }catch(e){}
+    try{ const ids=[]; for(let i=0;i<200;i++) ids.push({id:2200+i}); await LN.cancel({notifications:ids}); }catch(e){}
+    friSeries().slice(0,190).forEach((e,i)=>{ notifs.push({ id:2200+i, title:e.title, body:e.body, iconColor:ACC(), schedule:{ at:e.at, allowWhileIdle:true }, channelId:'dhikr_hourly2' }); });
     if(notifs.length) await LN.schedule({ notifications: notifs });
   }catch(e){}
 }
@@ -1490,6 +1520,9 @@ function renderChips(){
   document.querySelectorAll('#fr-chips .chip').forEach(b=>b.classList.toggle('sel', parseInt(b.dataset.v,10)===fajrRemMin()));
 }
 document.querySelectorAll('#adv-chips .chip').forEach(b=>b.addEventListener('click', ()=>{ store.set('adv', parseInt(b.dataset.v,10)); renderChips(); if(prayerState && sheikh) schedulePrayerNotifications(); }));
+function renderFs(){ document.querySelectorAll('#fs-chips .chip').forEach(b=>b.classList.toggle('sel', (b.dataset.v==='1')===friOn())); }
+document.querySelectorAll('#fs-chips .chip').forEach(b=>b.addEventListener('click', ()=>{ store.set('friSal', b.dataset.v==='1'); renderFs(); if(isNativeApp) scheduleHourlyReminders(); }));
+renderFs();
 document.querySelectorAll('#fr-chips .chip').forEach(b=>b.addEventListener('click', ()=>{ store.set('fajrRem', parseInt(b.dataset.v,10)); renderChips(); if(prayerState && sheikh) schedulePrayerNotifications(); }));
 renderChips();
 
