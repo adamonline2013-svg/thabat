@@ -7,8 +7,8 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=18;
-  if(window.__OTA){ window.__SKIP=false; setTimeout(function(){try{localStorage.setItem('ota_try','0');}catch(e){}},6000); return; }
+  window.WEB_V=19;
+  if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
     var t=parseInt(localStorage.getItem('ota_try')||'0',10);
@@ -228,6 +228,7 @@ footer b{color:var(--red)}
 }
 .toast.show{display:block; animation:fade .2s}
 .hidden{display:none !important}
+footer{display:none}
 </style>
 </head>
 <body>
@@ -385,7 +386,7 @@ if(window.__SKIP) throw 0;
         <span class="ic" style="width:48px;height:48px;flex:0 0 48px">
           <svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
         </span>
-        <span><h2 style="font-size:calc(19px * var(--fs,1))" id="upd-title">التحديث</h2><p id="upd-sub">اضغط للتحديث</p></span>
+        <span><h2 style="font-size:calc(19px * var(--fs,1))" id="upd-title">تحديث</h2><p id="upd-sub">اضغط عشان تشوف لو في نسخة جديدة</p></span>
       </button>
   </section>
 
@@ -641,6 +642,7 @@ const store = {
 function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms); }
 const HASH = { 's-home':'#/home', 's-prayer':'#/prayer', 's-azkar':'#/azkar', 's-reminders':'#/reminders', 's-settings':'#/settings' };
 function show(id, push){
+  document.body.classList.toggle('on-home', id==='s-home');
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('#'+id).classList.add('on'); window.scrollTo({top:0});
   if(window._lazy && window._lazy[id]){ const f=window._lazy[id]; delete window._lazy[id]; f(); } else if(!window._lazy){ (window._lazyPending=window._lazyPending||[]).push(id); }
@@ -1036,7 +1038,7 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
 /* ===== web self-update: the app fetches the newest page from its own site and runs it on the next open ===== */
 (function(){
   if(!isNativeApp) return;
-  const VURL='https://adamonline2013-svg.github.io/thabat/app/version.json', PURL='https://adamonline2013-svg.github.io/thabat/app/index.html';
+  const VURL='https://adamonline2013-svg.github.io/thabat/app/web.json', PURL='https://adamonline2013-svg.github.io/thabat/app/index.html';
   let pending=false;
   async function otaCheck(){
     let got=false; try{
@@ -1046,7 +1048,6 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
       const h=await fetch(PURL+'?t='+Date.now(),{cache:'no-store'}); if(!h.ok) return false; const html=await h.text();
       if(html.length<50000 || html.indexOf('</html>')<0 || html.indexOf('window.WEB_V='+nv)<0) return false;
       localStorage.setItem('ota_html',html); localStorage.setItem('ota_v',String(nv)); localStorage.setItem('ota_try','0'); pending=true; got=true;
-      toast('نزل تحديث جديد · هيشتغل لما ترجع للتطبيق');
     }catch(e){} return got; }
   window.__otaCheck=otaCheck; window.__otaClear=()=>{pending=false;};
   setTimeout(otaCheck,4000);
@@ -1060,9 +1061,11 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
   const VURL='https://adamonline2013-svg.github.io/thabat/app/version.json';
   let state='idle', have=0, newName='';
   btn.style.display='flex';
-  function set(t,s){ ttl.textContent=t; sub.textContent=s; }
+  let silent=false;
+  function set(t,s){ if(silent) return; ttl.textContent=t; sub.textContent=s; }
   if(TN.addListener) TN.addListener('updateProgress', e=>{ if(state==='dl') set('بنزّل التحديث...', e.pct+'٪'); });
   async function check(manual){
+    silent=!manual;
     try{
       state='check'; set('التحديث','بشوف لو في نسخة أحدث...');
       const v = await TN.getAppVersion(); have = v.code;
@@ -1073,6 +1076,7 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
       else if(window.__otaCheck && await window.__otaCheck()){ window.__otaClear&&window.__otaClear(); state='webready'; set('اتحمّل التحديث ✓','اضغط هنا لتشغيل النسخة الجديدة'); }
       else { state='idle'; set('التطبيق محدّث ✓','النسخة '+(v.name||'')+' · اضغط للتحديث'); }
     }catch(e){ state='idle'; set('التحديث', 'مفيش إنترنت أو تعذر الفحص · اضغط للتحديث تاني'); }
+    silent=false;
   }
   async function install(){
     try{ await TN.installUpdate(); set('التثبيت','وافق على رسالة التثبيت اللي ظهرت'); }
@@ -1507,6 +1511,8 @@ maybeShowFirstRunPerms();
 if(location.search.indexOf('reminders')>=0){ show('s-reminders', false); }
 routeFromHash();
 if(location.search.indexOf('adhan-test')>=0){ playAdhan('الفجر'); }
+/* this start worked: only the end of the app script resets the failed-start counter, so a dead page is dropped after 2 starts */
+try{ localStorage.setItem('ota_try','0'); }catch(e){}
 ;window.show=show;
 })();
 </script>
