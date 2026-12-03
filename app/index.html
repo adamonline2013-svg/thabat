@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=26;
+  window.WEB_V=27;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -1601,7 +1601,6 @@ async function syncContent(){
     applyContent(newContent);
     renderSheikhs(); renderReminders();
     if(isNativeApp){ if(prayerState && sheikh) schedulePrayerNotifications(); scheduleHourlyReminders(); }
-    toast('تم تحديث المحتوى ✓');
   }catch(e){} finally{ _syncing=false; }
 }
 (function(){ const c = store.get('content', null); if(c) applyContent(c); })();
