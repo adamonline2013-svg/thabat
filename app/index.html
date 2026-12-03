@@ -1015,13 +1015,21 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
     if(state==='check'||state==='dl') return;
     if(state==='idle'){ await check(true); if(state!=='avail') return; }
     if(state==='ready') return install();
-    if(state==='avail'){
-      state='dl'; set('بنزّل التحديث...','0٪');
-      try{ await TN.downloadUpdate(); state='ready'; set('التحديث جاهز','جاري فتح التثبيت...'); await install(); }
-      catch(e){ state='avail'; set('فشل التنزيل','اضغط للمحاولة تاني · اتأكد من الإنترنت'); }
-    }
+    if(state==='avail') return doDownload();
   });
-  /* no automatic check or download: everything happens only when the user presses the button */
+  async function doDownload(){
+    state='dl'; set('بنزّل التحديث...','0٪');
+    try{ await TN.downloadUpdate(); state='ready'; set('التحديث جاهز','جاري فتح التثبيت...'); await install(); }
+    catch(e){ state='avail'; set('فشل التنزيل','اضغط للتحديث تاني · اتأكد من الإنترنت'); }
+  }
+  /* automatic on open: check our own site; if a newer APK exists and the phone is on Wi-Fi, download it and open Android's install screen (the user must still tap Install). On mobile data it only shows the button. */
+  setTimeout(async ()=>{
+    await check(false);
+    if(state!=='avail') return;
+    const c = navigator.connection; const ty = c && c.type;
+    if(ty==='wifi' || ty==='ethernet'){ toast('بنزّل تحديث جديد...'); doDownload(); }
+    else toast('في تحديث جديد · افتح الإعدادات واضغط للتحديث');
+  }, 4000);
 })();
 
 if(!isNativeApp){
