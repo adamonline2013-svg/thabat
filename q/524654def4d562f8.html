@@ -1,0 +1,77 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تجربة التسميع</title>
+<style>
+@font-face{font-family:AmiriQ;src:url(../app/fonts/Amiri-Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#f3ead7;color:#1b1b1b;font-family:system-ui,Arial,sans-serif;min-height:100vh;padding:14px;max-width:560px;margin:auto}
+h1{font-size:20px;margin:6px 0 2px}.sub{font-size:13px;color:#555;margin:0 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid #8a7a55;background:#fff8e6;border-radius:20px;padding:8px 14px;font-size:15px}
+.chip.on{background:#1b1b1b;color:#fff}
+#paper{background:#fffaf0;border:1px solid #d9c9a3;border-radius:14px;padding:16px;margin:10px 0;min-height:240px;font-family:AmiriQ,serif;font-size:30px;line-height:2.3;color:#000}
+.w{display:inline-block;margin:0 4px;min-width:34px;text-align:center}
+.w.h{color:transparent;border-bottom:2px dotted #c9b88e;height:28px;vertical-align:middle;min-width:30px}
+.w.cur{border-bottom:2px solid #1b6f3a}
+.w.bad{animation:f .7s}
+@keyframes f{0%,60%{background:#ffb4b4}100%{background:none}}
+.v{color:#8a7a55;font-size:22px}
+#st{font-size:15px;margin:8px 0;min-height:22px}
+#heard{font-size:14px;color:#a22;min-height:20px}
+button.m{width:100%;padding:16px;font-size:19px;border:0;border-radius:14px;background:#1b6f3a;color:#fff}
+button.m.on{background:#a22}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid #8a7a55;background:#fff8e6;font-size:14px}
+.note{font-size:12px;color:#666;margin-top:12px;line-height:1.7}
+</style></head><body>
+<h1>تجربة التسميع</h1><p class="sub">اقرأ السورة بصوتك، والكلمات بتظهر وراك. لو غلطت أو وقفت، بتستنى لحد ما تقولها صح.</p>
+<div class="chips" id="chips"></div>
+<div id="paper"></div>
+<div id="heard"></div><div id="st">اضغط الزر وابدأ القراءة</div>
+<button class="m" id="mic">🎙 ابدأ التسميع</button>
+<div class="row"><button id="rs">من الأول</button><button id="lg">اللغة: عربي (السعودية)</button><button id="bs">بسملة: مفعّلة</button></div>
+<div class="note">تجربة خاصة. المتصفح بيسمع من الميكروفون ويحوّل الكلام لنص عن طريق خدمة جوجل (محتاج إنترنت). دقتها مع التلاوة والمد والتجويد مش مضمونة. النص مكتوب من الذاكرة ولازم يتراجع على المصحف قبل أي استخدام جدي.</div>
+<script>
+var SURAHS={
+ikhlas:{n:'الإخلاص',v:['قُلْ هُوَ اللَّهُ أَحَدٌ','اللَّهُ الصَّمَدُ','لَمْ يَلِدْ وَلَمْ يُولَدْ','وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ']},
+falaq:{n:'الفلق',v:['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','مِن شَرِّ مَا خَلَقَ','وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ','وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ','وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ']},
+nas:{n:'الناس',v:['قُلْ أَعُوذُ بِرَبِّ النَّاسِ','مَلِكِ النَّاسِ','إِلَٰهِ النَّاسِ','مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ','الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ','مِنَ الْجِنَّةِ وَالنَّاسِ']},
+kawthar:{n:'الكوثر',v:['إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ','فَصَلِّ لِرَبِّكَ وَانْحَرْ','إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ']},
+fatiha:{n:'الفاتحة',b:1,v:['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ','الرَّحْمَٰنِ الرَّحِيمِ','مَالِكِ يَوْمِ الدِّينِ','إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ','صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ']}
+};
+var BASM='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+function norm(s){return String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[آأإٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]}
+function same(h,e){if(h==e)return true;var L=e.length;if(L<=4)return false;var t=L>=7?2:1;return lev(h,e)<=t}
+/* heard: array of words (normalized). exp: array of normalized expected words. start: pointer. returns {p, bad:[words that did not match while waiting]} */
+function align(heard,exp,start,lastOpen){var p=start,bad=[],lb=false;for(var i=0;i<heard.length;i++){if(p>=exp.length)break;if(same(heard[i],exp[p])){p++;lb=false}else if(!(lastOpen&&i==heard.length-1)){bad.push(heard[i]);lb=true}}return{p:p,bad:bad,lastBad:lb}}
+/* drop results whose text is a prefix of the next one (cumulative duplicates seen on some Android builds) */
+function flatten(texts){var out=[];for(var i=0;i<texts.length;i++){var a=norm(texts[i]);if(i+1<texts.length){var b=norm(texts[i+1]);if(b.indexOf(a)==0&&a.length)continue}out.push(a)}return out.join(' ').split(' ').filter(Boolean)}
+window.QM={norm:norm,same:same,align:align,flatten:flatten};
+var cur='ikhlas',useB=true,lang='ar-SA',words=[],ptr=0,listening=false,rec=null,base=0,sessionOpen=false;
+function build(){var S=SURAHS[cur];var vs=S.v.slice();if(S.b||useB)vs.unshift(BASM);words=[];vs.forEach(function(t,vi){var ws=t.split(' ');ws.forEach(function(w,wi){words.push({t:w,n:norm(w),v:vi,last:wi==ws.length-1})})});ptr=0;base=0;render();}
+function render(bad){var h='',pv=-1;words.forEach(function(w,i){if(w.v!=pv&&pv>=0){}pv=w.v;
+ var cls='w'+(i<ptr?'':' h')+(i==ptr?' cur':'');if(i==ptr&&bad)cls+=' bad';
+ h+='<span class="'+cls+'">'+(i<ptr?w.t:'')+'</span>';
+ if(w.last&&i<ptr)h+='<span class="v">۝</span>'});
+ document.getElementById('paper').innerHTML=h;
+ if(ptr>=words.length&&words.length){st('ما شاء الله، خلّصت السورة ✓')}}
+function st(t){document.getElementById('st').textContent=t}
+function chips(){var c=document.getElementById('chips');c.innerHTML='';Object.keys(SURAHS).forEach(function(k){var b=document.createElement('button');b.className='chip'+(k==cur?' on':'');b.textContent=SURAHS[k].n;b.onclick=function(){cur=k;chips();build()};c.appendChild(b)})}
+function onres(e){var texts=[],lastFinal=true;for(var i=0;i<e.results.length;i++){texts.push(e.results[i][0].transcript);lastFinal=e.results[i].isFinal}
+ var heard=flatten(texts);var r=align(heard,words.map(function(w){return w.n}),base,!lastFinal);
+ var moved=r.p>ptr;if(r.p>ptr)ptr=r.p;if(ptr>=words.length){listening=false;mic();try{rec.stop()}catch(x){}}
+ var hd=document.getElementById('heard');
+ if(r.lastBad&&ptr<words.length){hd.textContent='سمعت: '+r.bad[r.bad.length-1]+' (مش الكلمة المطلوبة، قولها تاني)';render(true)}else{hd.textContent='';render()}}
+function start(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){st('المتصفح ده مش بيدعم التعرف على الصوت. افتح الرابط في كروم.');return}
+ rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=function(){sessionOpen=true;base=ptr;st('سامعك... ابدأ')};
+ rec.onresult=onres;
+ rec.onerror=function(e){var m={'not-allowed':'الميكروفون مرفوض. اسمح له من إعدادات الموقع.','service-not-allowed':'الخدمة مش مسموحة على المتصفح ده.','network':'مفيش إنترنت أو الخدمة مش متاحة.','no-speech':'مسمعتش صوت.','audio-capture':'مفيش ميكروفون.'}[e.error];if(e.error=='not-allowed'||e.error=='service-not-allowed'||e.error=='audio-capture'||e.error=='network'){listening=false;mic()}
+  if(m)st(m)};
+ rec.onend=function(){sessionOpen=false;if(listening&&ptr<words.length){try{rec.lang=lang;rec.start()}catch(x){}}else{listening=false;mic()}};
+ try{rec.start()}catch(x){}}
+function mic(){var b=document.getElementById('mic');b.className='m'+(listening?' on':'');b.textContent=listening?'⏹ وقّف':'🎙 ابدأ التسميع'}
+document.getElementById('mic').onclick=function(){if(listening){listening=false;try{rec.stop()}catch(x){}mic();st('وقفت')}else{listening=true;mic();start()}};
+document.getElementById('rs').onclick=function(){build();st('من الأول')};
+document.getElementById('lg').onclick=function(){lang=lang=='ar-SA'?'ar-EG':'ar-SA';this.textContent='اللغة: '+(lang=='ar-SA'?'عربي (السعودية)':'عربي (مصر)');if(listening){try{rec.stop()}catch(x){}}};
+document.getElementById('bs').onclick=function(){useB=!useB;this.textContent='بسملة: '+(useB?'مفعّلة':'مقفولة');build()};
+chips();build();
+</script></body></html>
