@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=15;
+  window.WEB_V=16;
   if(window.__OTA){ window.__SKIP=false; setTimeout(function(){try{localStorage.setItem('ota_try','0');}catch(e){}},6000); return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -318,13 +318,13 @@ if(window.__SKIP) throw 0;
       <div class="opt" id="rm-card" style="padding:16px 18px;display:block;cursor:default">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
           <span class="ic" style="width:44px;height:44px;flex:0 0 44px"><svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
-          <span><h2 style="font-size:calc(19px * var(--fs,1))">باقي على رمضان ١٤٤٨</h2><p id="rm-sub">أول يوم متوقع: ٨ فبراير ٢٠٢٧</p></span>
+          <span><h2 style="font-size:calc(19px * var(--fs,1))">باقي على رمضان 1448</h2><p id="rm-sub">أول يوم متوقع: 8 فبراير 2027</p></span>
         </div>
         <div id="rm-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;direction:rtl">
-          <div><b id="rm-d" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">يوم</small></div>
-          <div><b id="rm-h" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">ساعة</small></div>
-          <div><b id="rm-m" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">دقيقة</small></div>
-          <div><b id="rm-s" style="display:block;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">٠</b><small style="color:var(--mut)">ثانية</small></div>
+          <div><b id="rm-d" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">يوم</small></div>
+          <div><b id="rm-h" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">ساعة</small></div>
+          <div><b id="rm-m" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">دقيقة</small></div>
+          <div><b id="rm-s" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">ثانية</small></div>
         </div>
         <p class="note" style="margin-top:10px">الموعد متوقع، وبيتأكد برؤية الهلال وممكن يتغيّر يوم.</p>
       </div>
@@ -1085,7 +1085,7 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
   }
   /* on open: check our own site and, if a newer version exists, show a notification once. Downloading and installing only happen when the user presses the button in Settings. */
   setTimeout(async ()=>{
-    try{ if(TN.armUpdateNotifications) await TN.armUpdateNotifications(); }catch(e){}
+    try{ if(TN.armUpdateNotifications) await TN.armUpdateNotifications({web:Math.max(window.WEB_V||0,parseInt(localStorage.getItem('ota_v')||'0',10))}); }catch(e){}
     await check(false);
   }, 4000);
 })();
@@ -1140,7 +1140,7 @@ if(isNativeApp){
 
 /* ================= Ramadan countdown ================= */
 const RM_TARGET = new Date('2027-02-08T00:00:00+03:00').getTime();
-function rmAr(n){ return String(n).replace(/\d/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+function rmAr(n){ return String(n); }
 function rmTick(){
   const el=document.getElementById('rm-d'); if(!el) return;
   let diff=RM_TARGET-Date.now();
