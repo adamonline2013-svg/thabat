@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=17;
+  window.WEB_V=18;
   if(window.__OTA){ window.__SKIP=false; setTimeout(function(){try{localStorage.setItem('ota_try','0');}catch(e){}},6000); return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -551,7 +551,7 @@ if(window.__SKIP) throw 0;
 
 <script>
 if(window.__SKIP) throw 0;
-'use strict';
+(function(){'use strict';
 /* ================= data ================= */
 const SHEIKHS = [
   { id:'rifaat',    name:'الشيخ محمد رفعت',          desc:'أذان القاهرة الشهير', src:'audio/rifaat.mp3', srcShort:'audio/rifaat_short.mp3' },
@@ -1507,6 +1507,8 @@ maybeShowFirstRunPerms();
 if(location.search.indexOf('reminders')>=0){ show('s-reminders', false); }
 routeFromHash();
 if(location.search.indexOf('adhan-test')>=0){ playAdhan('الفجر'); }
+;window.show=show;
+})();
 </script>
 </body>
 </html>
