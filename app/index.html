@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>try{var _t=JSON.parse(localStorage.getItem("thabat_theme")||"null");if(_t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -40,35 +41,39 @@ html[data-theme="light"] .opt{box-shadow:0 1px 4px rgba(0,0,0,.08)}
 html[data-theme="light"] .ok{color:#1b7a3a}
 html[data-theme="light"] .err{color:#b3261e}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+
 body{
   font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:var(--bg); color:var(--txt); min-height:100vh;
   display:flex; flex-direction:column; align-items:center;
   padding-bottom:64px; overflow-x:hidden; font-weight:600;
 }
+/* ---- performance: reduced motion and low-end phones ---- */
+@media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important} }
+html.lite *{animation:none!important; transition:none!important; box-shadow:none!important; text-shadow:none!important}
+html.lite .decor, html.lite .lanterns{display:none!important}
 /* ---- subtle ramadan decor ---- */
-.decor{position:fixed; inset:0; pointer-events:none; z-index:0;}
+.decor{position:fixed; inset:0; pointer-events:none; z-index:0; contain:strict; transform:translateZ(0);}
 .decor .glow{position:absolute; top:-160px; left:50%; transform:translateX(-50%);
   width:560px; height:380px; border-radius:50%;
   background:radial-gradient(closest-side, rgb(var(--acc-rgb) / .14), transparent 70%);}
 .decor svg.crescent{position:absolute; top:26px; left:22px; width:44px; opacity:.5}
 .decor svg.stars{position:absolute; top:0; right:0; width:100%; height:230px; opacity:.55}
-.lanterns{position:fixed; top:0; left:0; width:100%; height:96px; pointer-events:none; z-index:0; opacity:.6}
+.lanterns{contain:strict; transform:translateZ(0); position:fixed; top:0; left:0; width:100%; height:96px; pointer-events:none; z-index:0; opacity:.6}
 
 .wrap{position:relative; z-index:1; width:100%; max-width:520px; padding:0 18px;}
 
 header.apphead{text-align:center; padding:118px 0 10px;}
 header.apphead .mark{width:64px; height:64px; margin:0 auto 10px; display:block;}
-h1.brand{font-weight:900; text-shadow:0 0 12px rgba(208,42,42,.35); font-size:calc(34px * var(--fs,1)); letter-spacing:.5px}
+h1.brand{font-weight:900; font-size:calc(34px * var(--fs,1)); letter-spacing:.5px}
 h1.brand{color:var(--title)} h1.brand span{color:var(--red)}
-header.apphead .mark{width:104px;height:104px;object-fit:contain;mix-blend-mode:screen}
+header.apphead .mark{width:104px;height:104px;object-fit:contain}
 .tagline{color:var(--red)!important;opacity:1;font-weight:700}
 .tagline{color:var(--mut); font-size:calc(14px * var(--fs,1)); margin-top:2px}
 
 .screen{display:none; animation:fade .25s ease}
 .screen.on{display:block}
-@keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@keyframes fade{from{opacity:0} to{opacity:1}}
 
 .bigopts{display:flex; flex-direction:column; gap:16px; margin-top:34px}
 .opt{
@@ -118,7 +123,7 @@ header.apphead .mark{width:104px;height:104px;object-fit:contain;mix-blend-mode:
   background:linear-gradient(160deg,var(--red),var(--red-dark));
   color:var(--on-acc); font-size:calc(19px * var(--fs,1)); font-weight:800; border-radius:16px;
   padding:17px 20px; margin-top:18px;
-  box-shadow:0 6px 24px rgb(var(--acc-rgb) / .25); transition:transform .12s;
+  box-shadow:0 3px 10px rgb(var(--acc-rgb) / .22); transition:transform .12s;
 }
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:none; border:1.5px solid var(--red-dark); color:var(--red); box-shadow:none; font-size:calc(15px * var(--fs,1)); font-weight:700; padding:12px}
@@ -202,15 +207,12 @@ footer b{color:var(--red)}
   padding:9px 16px; font-family:inherit; font-weight:700; font-size:calc(14px * var(--fs,1)); cursor:pointer;
 }
 .toast{
-  position:fixed; top:14px; left:12px; right:12px;
+  position:fixed; top:14px; left:50%; transform:translateX(-50%);
   background:var(--card3); border:1px solid var(--red-dark); color:var(--txt);
-  padding:10px 14px 10px 14px; border-radius:12px; font-size:calc(14px * var(--fs,1)); z-index:60; font-weight:700;
-  display:none; text-align:center; box-shadow:0 6px 24px rgba(0,0,0,.6);
+  padding:10px 20px; border-radius:12px; font-size:calc(14px * var(--fs,1)); z-index:9;
+  display:none; max-width:90vw; text-align:center;
 }
-.toast.show{display:flex; align-items:center; gap:12px}
-.toast #toast-msg{flex:1; line-height:1.6}
-.toast #toast-x{flex:0 0 30px; width:30px; height:30px; border-radius:50%; border:1px solid var(--red-dark); background:none; color:var(--red); font-size:18px; line-height:1; font-family:inherit; cursor:pointer}
-.toast.show{animation:fade .2s}
+.toast.show{display:block; animation:fade .2s}
 .hidden{display:none !important}
 </style>
 </head>
@@ -476,7 +478,7 @@ footer b{color:var(--red)}
   <button id="btn-install">تثبيت</button>
 </div>
 
-<div class="toast" id="toast"><span id="toast-msg"></span><button id="toast-x" aria-label="إغلاق">✕</button></div>
+<div class="toast" id="toast"></div>
 
 <footer>تطوير: <b>آدم</b></footer>
 
@@ -609,13 +611,12 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('thabat_'+k); return v==null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('thabat_'+k, JSON.stringify(v)); }catch(e){} }
 };
-/* messages stay at the top until closed with the X; only short confirmations pass a time (ms) and hide by themselves */
-function toast(msg, ms){ const t=$('#toast'); $('#toast-msg').textContent=msg; t.classList.add('show'); clearTimeout(t._h); if(ms) t._h=setTimeout(()=>t.classList.remove('show'), ms); }
-$('#toast-x').addEventListener('click', ()=>{ const t=$('#toast'); clearTimeout(t._h); t.classList.remove('show'); });
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms); }
 const HASH = { 's-home':'#/home', 's-prayer':'#/prayer', 's-azkar':'#/azkar', 's-reminders':'#/reminders', 's-settings':'#/settings' };
 function show(id, push){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('#'+id).classList.add('on'); window.scrollTo({top:0});
+  if(window._lazy && window._lazy[id]){ const f=window._lazy[id]; delete window._lazy[id]; f(); } else if(!window._lazy){ (window._lazyPending=window._lazyPending||[]).push(id); }
   if(typeof qiblaToggle==='function') qiblaToggle(id==='s-qibla');
   if(push!==false && location.hash !== HASH[id]) history.pushState(null,'',HASH[id]);
 }
@@ -788,7 +789,7 @@ async function refreshLocation(force){
   if(!g) return;
   if(hav(prayerState.lat,prayerState.lng,g.lat,g.lng) < 5) return;
   applyLoc({lat:g.lat,lng:g.lng,cc:ccFor(g.lat,g.lng),label:labelFor(g.lat,g.lng)}, false);
-  toast('اتحدّث موقعك: '+prayerState.label+' · المواقيت والقبلة اتحسبوا من جديد',4000);
+  toast('اتحدّث موقعك: '+prayerState.label+' · المواقيت والقبلة اتحسبوا من جديد');
 }
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshLocation(false); });
 setInterval(()=>{ if(!document.hidden) refreshLocation(false); }, 15*60000);
@@ -892,7 +893,7 @@ function startAudio(src, onFail, vol){
     if(tok!==_playToken) return;
     a.src = u; a.volume = (vol==null?1:vol); a.muted = false; a.currentTime = 0;
     return a.play();
-  }).catch(e=>{ if(tok===_playToken){ if(onFail) onFail(e); toast('تعذر تشغيل الصوت: '+(e&&e.message?e.message:e)); } });
+  }).catch(e=>{ if(tok===_playToken){ if(onFail) onFail(e); toast('تعذر تشغيل الصوت: '+(e&&e.message?e.message:e), 5000); } });
 }
 function playAdhan(prayerName){
   startAudio(currentSrc(), ()=>{ $('#adhan-screen').style.display='none'; });
@@ -926,18 +927,18 @@ document.getElementById('adhan').addEventListener('ended', ()=>{ if($('#adhan-mo
 function askNotifications(){
   if(!('Notification' in window)) return;
   if(Notification.permission==='default') Notification.requestPermission().then(p=>{
-    if(p==='granted') toast('تم تفعيل الإشعارات ✓',2600);
+    if(p==='granted') toast('تم تفعيل الإشعارات ✓');
   });
 }
 function notify(title, body){
-  if(!('Notification' in window) || Notification.permission!=='granted') { toast(title); return; }
+  if(!('Notification' in window) || Notification.permission!=='granted') { toast(title, 5000); return; }
   try{
     if(navigator.serviceWorker && navigator.serviceWorker.controller){
       navigator.serviceWorker.ready.then(reg=> reg.showNotification(title, { body, icon:'icons/icon-192.png', badge:'icons/icon-192.png', dir:'rtl', lang:'ar' }));
     } else {
       new Notification(title, { body, icon:'icons/icon-192.png', dir:'rtl', lang:'ar' });
     }
-  }catch(e){ toast(title); }
+  }catch(e){ toast(title, 5000); }
 }
 
 $('#btn-modal-stop').addEventListener('click', stopModalAudio);
@@ -1025,7 +1026,6 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
   setTimeout(async ()=>{
     try{ if(TN.armUpdateNotifications) await TN.armUpdateNotifications(); }catch(e){}
     await check(false);
-    if(state==='avail') toast('في تحديث جديد · افتح الإعدادات واضغط للتحديث');
   }, 4000);
 })();
 
@@ -1125,9 +1125,9 @@ async function scheduleSuhoor(){
 }
 $('#su-lead').addEventListener('change', ()=>{ suhoor.lead=parseInt($('#su-lead').value,10); store.set('suhoor',suhoor); suRefreshUI(); scheduleSuhoor(); });
 $('#btn-su-toggle').addEventListener('click', async ()=>{
-  if(!prayerState){ toast('فعّل الصلاة الأول عشان نعرف وقت الفجر',3500); show('s-prayer'); return; }
+  if(!prayerState){ toast('فعّل الصلاة الأول عشان نعرف وقت الفجر'); show('s-prayer'); return; }
   suhoor.on=!suhoor.on; store.set('suhoor',suhoor); suRefreshUI(); await scheduleSuhoor();
-  toast(suhoor.on?'تم تفعيل منبّه السحور ✓':'تم إيقاف المنبّه',2600);
+  toast(suhoor.on?'تم تفعيل منبّه السحور ✓':'تم إيقاف المنبّه');
 });
 $('#btn-su-test').addEventListener('click', ()=>{
   $('#adhan-modal-name').textContent='طبلة المسحراتي'; $('#adhan-modal-state').textContent='النغمة شغّالة'; $('#adhan-modal').style.display='flex';
@@ -1147,7 +1147,7 @@ async function maybeShowFirstRunPerms(){
 }
 $('#btn-perm-notif').addEventListener('click', async ()=>{
   try{ await window.Capacitor.Plugins.LocalNotifications.requestPermissions(); }catch(e){}
-  toast('لو ظهر طلب من النظام، اختار سماح',4000);
+  toast('لو ظهر طلب من النظام، اختار سماح');
 });
 $('#btn-perm-alarm').addEventListener('click', async ()=>{
   try{ await window.Capacitor.Plugins.ThabatNative.openExactAlarmSettings(); }catch(e){}
@@ -1211,7 +1211,7 @@ $('#btn-install').addEventListener('click', async ()=>{
   $('#installbar').classList.remove('show');
   if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; }
 });
-window.addEventListener('appinstalled', ()=> toast('تم تثبيت ثَبات ✓',2600));
+window.addEventListener('appinstalled', ()=> toast('تم تثبيت ثَبات ✓'));
 
 /* ================= init ================= */
 function renderReminders(){
@@ -1244,7 +1244,7 @@ function renderShort(){ const on=!!store.get('short',false); const a=document.ge
 renderShort();
 function setShort(v){
   store.set('short', v); renderShort();
-  toast(v ? 'الأذان قصير' : 'الأذان طويل (كامل)',2600);
+  toast(v ? 'الأذان قصير' : 'الأذان طويل (كامل)');
   setTimeout(preloadAdhan, 50);
   if(typeof schedulePrayerNotifications==='function' && prayerState && sheikh) schedulePrayerNotifications();
 }
@@ -1398,9 +1398,10 @@ setTimeout(syncContent, 2500);
 window.addEventListener('online', ()=>setTimeout(syncContent, 1500));
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncContent(); });
 
-renderSheikhs();
-renderAzkar();
 renderReminders();
+/* heavy lists are built the first time their screen opens (faster start on weak phones) */
+window._lazy={'s-prayer':renderSheikhs,'s-azkar':renderAzkar};
+if(window._lazyPending){ window._lazyPending.forEach(id=>{ if(window._lazy[id]){ window._lazy[id](); delete window._lazy[id]; } }); }
 if(prayerState && sheikh){ renderActive(); schedulePrayerNotifications(); }
 scheduleHourlyReminders();
 maybeShowFirstRunPerms();
