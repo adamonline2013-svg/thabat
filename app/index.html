@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=16;
+  window.WEB_V=17;
   if(window.__OTA){ window.__SKIP=false; setTimeout(function(){try{localStorage.setItem('ota_try','0');}catch(e){}},6000); return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -1020,6 +1020,16 @@ async function schedulePrayerNotifications(){
 }
 
 /* periodic dhikr reminders while app is open (PWA only; the APK schedules natively) */
+/* reminder rotation: each 40-minute slot of the clock maps to one entry, a fresh shuffled order per cycle, so re-scheduling never restarts it and nothing repeats until the whole pool has been shown */
+function remPick(ms){
+  const N=REMINDERS.length; if(!N) return null;
+  const slot=Math.floor(ms/(40*60000)), cyc=Math.floor(slot/N), pos=slot%N;
+  function order(c){ let a=[...Array(N).keys()], x=(Math.imul(c+7,2654435761)+12345)>>>0; for(let k=0;k<8;k++){ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; }
+    for(let i=N-1;i>0;i--){ x=(Math.imul(x,1664525)+1013904223)>>>0; const j=x%(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  let o=order(cyc);
+  if(pos===0 && N>1){ const prev=order(cyc-1); if(o[0]===prev[N-1]){ const t=o[0]; o[0]=o[1]; o[1]=t; } }
+  return REMINDERS[o[pos]];
+}
 let remIdx = store.get('remIdx', 0);
 const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications);
 
@@ -1092,7 +1102,7 @@ const isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins && window.Ca
 
 if(!isNativeApp){
   setInterval(()=>{
-    const r = REMINDERS[remIdx % REMINDERS.length]; remIdx++; store.set('remIdx', remIdx);
+    const r = remPick(Date.now());
     notify('ثَبات · ذِكر', r.t);
   }, 40*60*1000);
 }
@@ -1108,8 +1118,8 @@ async function scheduleHourlyReminders(){
     await LN.createChannel({ id:'dhikr_hourly2', name:'تذكير بالذكر', importance:4, vibration:true, visibility:1 });
     const notifs=[]; const base = new Date(); base.setSeconds(0,0); base.setTime(base.getTime()+40*60000);
     for(let i=0;i<108;i++){
-      const r = REMINDERS[(remIdx+i) % REMINDERS.length];
-      notifs.push({ id:2000+i, title:'ثَبات · ذِكر', body:r.t, iconColor:ACC(), schedule:{ at:new Date(base.getTime()+i*40*60000), allowWhileIdle:true }, channelId:'dhikr_hourly2' });
+      const at=new Date(base.getTime()+i*40*60000); const r = remPick(at.getTime());
+      notifs.push({ id:2000+i, title:'ثَبات · ذِكر', body:r.t, iconColor:ACC(), schedule:{ at:at, allowWhileIdle:true }, channelId:'dhikr_hourly2' });
     }
     await LN.schedule({ notifications: notifs });
   }catch(e){}
