@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=31;
+  window.WEB_V=32;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -166,6 +166,7 @@ header.apphead .mark{width:104px;height:104px;object-fit:contain}
 .btn.ghost{background:none; border:1.5px solid var(--red-dark); color:var(--red); box-shadow:none; font-size:calc(15px * var(--fs,1)); font-weight:700; padding:12px}
 .btn.dim{background:var(--card2); color:var(--mut); box-shadow:none; border:1px solid var(--line); font-size:calc(14px * var(--fs,1)); padding:11px}
 
+#mu-card select{background:var(--card2);color:var(--txt);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:calc(15px * var(--fs,1))}
 .note{color:var(--mut); font-size:calc(13px * var(--fs,1)); text-align:center; margin-top:14px; line-height:1.8}
 .err{color:#ff8a8a; font-size:calc(14px * var(--fs,1)); text-align:center; margin-top:12px; line-height:1.8}
 .ok{color:#7ddf9a; font-size:calc(14px * var(--fs,1)); text-align:center; margin-top:12px}
@@ -450,6 +451,25 @@ if(window.__SKIP) throw 0;
     <div class="backrow"><button class="btn-back" data-go="s-home">← رجوع</button></div>
     <div class="sechead"><h2>الإعدادات</h2><p>الأذان والتقديم والتذكير والمظهر وحجم الخط والتحديث</p></div>
     <div class="bigopts">
+      <div id="mu-card" style="background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px">
+        <div style="font-size:calc(19px * var(--fs,1));font-weight:700;margin-bottom:4px">المصحف المعلّم</div>
+        <p class="note" style="margin:0 0 12px;text-align:right">الشيخ يقرأ آية، وبعدها وقفة تسمّع فيها اللي وراه، وتشتغل بدون نت بعد تحميل مرة واحدة.</p>
+        <select id="mu-rec" style="width:100%;margin-bottom:8px"></select>
+        <select id="mu-sur" style="width:100%;margin-bottom:8px"></select>
+        <div id="mu-size" class="note" style="margin:0 0 8px;text-align:right"></div>
+        <button class="btn ghost" id="mu-dl" style="width:100%;margin-bottom:6px">حمّل للأوفلاين</button>
+        <div style="height:8px;background:var(--bar);border-radius:5px;overflow:hidden"><i id="mu-pb" style="display:block;height:100%;width:0;background:var(--red)"></i></div>
+        <div id="mu-dlst" class="note" style="margin:6px 0 10px;text-align:right"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <label class="note" style="margin:0">الوقفة <select id="mu-gap"><option value="2">٢ ثانية</option><option value="3">٣ ثواني</option><option value="4" selected>٤ ثواني</option></select></label>
+          <label class="note" style="margin:0">التكرار <select id="mu-rep"><option value="1">مرة</option><option value="2">مرتين</option><option value="3">٣ مرات</option></select></label>
+          <label class="note" style="margin:0">السرعة <select id="mu-spd"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn" id="mu-play" style="flex:1">▶ شغّل</button><button class="btn dim" id="mu-stop" style="flex:0 0 90px">■ وقف</button></div>
+        <div id="mu-now" style="text-align:center;font-size:calc(20px * var(--fs,1));font-weight:700;margin-top:12px"></div>
+        <div id="mu-st" class="note" style="margin:4px 0 0"></div>
+        <p class="note" style="margin:10px 0 0">الصوت من موقع EveryAyah.com، وبيتحمّل على جهازك بس ومش بنعيد رفعه. التسجيلات: عبد الباسط (مرتل)، المنشاوي (المعلّم)، الحصري (المعلّم)، أحمد نعينع. السور: جزء عمّ وجزء تبارك والكهف.</p>
+      </div>
       <div style="margin:2px 0 8px;font-size:calc(19px * var(--fs,1));font-weight:700">الأذان</div>
       <button class="sheikh" id="opt-short" style="margin:0 0 10px 0;width:100%"><span class="dot"></span><span>قصير<small>أول «الله أكبر الله أكبر» بس</small></span></button>
       <button class="sheikh" id="opt-long" style="margin:0 0 6px 0;width:100%"><span class="dot"></span><span>طويل<small>الأذان كامل</small></span></button>
@@ -1788,6 +1808,82 @@ if(window.__SKIP) throw 0;
 <script>
 if(window.__SKIP) throw 0;
 (function(){
+
+/* ===== المصحف المعلّم: per-ayah audio from EveryAyah, ayah plays to its natural end, then a pause ===== */
+(function(){
+  const $=x=>document.querySelector(x);
+  const REC={basit:['الشيخ عبد الباسط عبد الصمد (مرتل)','Abdul_Basit_Murattal_64kbps'],minsh:['الشيخ المنشاوي (المعلّم)','Minshawy_Teacher_128kbps'],hus:['الشيخ الحصري (المعلّم)','Husary_Muallim_128kbps'],nae:['الشيخ أحمد نعينع','Ahmed_Neana_128kbps']};
+  const SUR={"18": ["الكهف", 110], "67": ["الملك", 30], "68": ["القلم", 52], "69": ["الحاقة", 52], "70": ["المعارج", 44], "71": ["نوح", 28], "72": ["الجن", 28], "73": ["المزمل", 20], "74": ["المدثر", 56], "75": ["القيامة", 40], "76": ["الإنسان", 31], "77": ["المرسلات", 50], "78": ["النبأ", 40], "79": ["النازعات", 46], "80": ["عبس", 42], "81": ["التكوير", 29], "82": ["الانفطار", 19], "83": ["المطففين", 36], "84": ["الانشقاق", 25], "85": ["البروج", 22], "86": ["الطارق", 17], "87": ["الأعلى", 19], "88": ["الغاشية", 26], "89": ["الفجر", 30], "90": ["البلد", 20], "91": ["الشمس", 15], "92": ["الليل", 21], "93": ["الضحى", 11], "94": ["الشرح", 8], "95": ["التين", 8], "96": ["العلق", 19], "97": ["القدر", 5], "98": ["البينة", 8], "99": ["الزلزلة", 8], "100": ["العاديات", 11], "101": ["القارعة", 11], "102": ["التكاثر", 8], "103": ["العصر", 3], "104": ["الهمزة", 9], "105": ["الفيل", 5], "106": ["قريش", 4], "107": ["الماعون", 7], "108": ["الكوثر", 3], "109": ["الكافرون", 6], "110": ["النصر", 3], "111": ["المسد", 5], "112": ["الإخلاص", 4], "113": ["الفلق", 5], "114": ["الناس", 6]};
+  const GROUPS={juz30:['جزء عمّ كله (٣٧ سورة)',Array.from({length:37},(_,i)=>78+i)],juz29:['جزء تبارك كله (١١ سورة)',Array.from({length:11},(_,i)=>67+i)]};
+  const CN='thabat-muallim', recEl=$('#mu-rec'), surEl=$('#mu-sur');
+  for(const k in REC) recEl.add(new Option(REC[k][0],k));
+  for(const k in GROUPS) surEl.add(new Option(GROUPS[k][0],k));
+  Object.keys(SUR).sort((a,b)=>a-b).forEach(n=>surEl.add(new Option('سورة '+SUR[n][0]+' ('+SUR[n][1]+' آية)',n)));
+  const nums=v=>GROUPS[v]?GROUPS[v][1]:[+v];
+  const url=(r,s,a)=>'https://everyayah.com/data/'+REC[r][1]+'/'+String(s).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
+  const items=(r,v)=>{const o=[];nums(v).forEach(s=>{for(let a=1;a<=SUR[s][1];a++)o.push([s,a,url(r,s,a)])});return o};
+  const mb=n=>(n/1e6).toFixed(n<1e7?1:0);
+  let sizeTok=0;
+  async function pool(list,n,fn){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<list.length){const x=list[i++];await fn(x)}}))}
+  async function refreshInfo(){
+    const tok=++sizeTok, it=items(recEl.value,surEl.value), box=$('#mu-size');
+    let c=null; try{c=await caches.open(CN)}catch(e){}
+    let have=0; if(c) for(const x of it){ if(await c.match(x[2])) have++ }
+    if(have===it.length){ box.textContent='محمّل على جهازك ✓ (شغّال بدون نت)'; return }
+    box.textContent='بحسب الحجم…';
+    let tot=0, ok=true;
+    await pool(it,8,async x=>{ if(c && await c.match(x[2])) return; try{ const r=await fetch(x[2],{method:'HEAD'}); tot+=+r.headers.get('content-length')||0 }catch(e){ ok=false } });
+    if(tok!==sizeTok) return;
+    box.textContent = ok ? ('حجم التحميل: حوالي '+mb(tot)+' ميجا'+(have?' (باقي '+(it.length-have)+' آية)':'')) : 'الحجم مش ظاهر دلوقتي، محتاج نت';
+    box._tot=tot;
+  }
+  recEl.addEventListener('change',refreshInfo); surEl.addEventListener('change',refreshInfo);
+  document.querySelector('[data-go="s-settings"]') && document.querySelectorAll('[data-go="s-settings"],#btn-settings').forEach(b=>b.addEventListener('click',()=>setTimeout(refreshInfo,300)));
+  let dling=false;
+  $('#mu-dl').addEventListener('click',async()=>{
+    if(dling) return; const it=items(recEl.value,surEl.value), st=$('#mu-dlst'), pb=$('#mu-pb');
+    if(!navigator.onLine){ st.textContent='محتاج نت عشان تحمّل'; return }
+    const box=$('#mu-size'); const need=box._tot||0;
+    try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); const free=e.quota-e.usage; if(need && free && free<need+50e6){ st.textContent='المساحة مش كفاية: محتاج حوالي '+mb(need)+' ميجا والمتاح '+mb(free)+' ميجا'; return } } }catch(e){}
+    dling=true; let done=0, fail=0; st.textContent='بيحمّل… ٠٪'; pb.style.width='0';
+    try{
+      const c=await caches.open(CN);
+      await pool(it,4,async x=>{
+        try{ if(!await c.match(x[2])){ const r=await fetch(x[2]); if(!r.ok) throw 0; await c.put(x[2],r) } }catch(e){ fail++ }
+        done++; pb.style.width=(100*done/it.length)+'%'; st.textContent='بيحمّل… '+Math.round(100*done/it.length)+'٪';
+      });
+    }catch(e){ fail=it.length }
+    dling=false;
+    st.textContent = fail? ('خلص بس '+fail+' آية فشلت، اضغط تحميل تاني يكمّل الباقي') : 'تم التحميل، شغّال بدون نت ✓';
+    refreshInfo();
+  });
+  let run=0, cur=null;
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function stopAll(){ run++; if(cur){ try{cur.pause()}catch(e){} cur=null } $('#mu-now').textContent=''; $('#mu-st').textContent='' }
+  $('#mu-stop').addEventListener('click',stopAll);
+  $('#mu-play').addEventListener('click',async()=>{
+    stopAll(); const me=run, r=recEl.value, it=items(r,surEl.value);
+    let c=null; try{c=await caches.open(CN)}catch(e){}
+    for(let i=0;i<it.length&&me===run;i++){
+      const [s,a,u]=it[i];
+      let resp=c&&await c.match(u);
+      if(!resp){ try{ resp=await fetch(u) }catch(e){ $('#mu-st').textContent='الآية دي مش محمّلة ومفيش نت، حمّل الأول'; return } }
+      const au=new Audio(URL.createObjectURL(await resp.blob())); cur=au; au.playbackRate=+$('#mu-spd').value;
+      const reps=+$('#mu-rep').value;
+      for(let k=0;k<reps&&me===run;k++){
+        $('#mu-now').textContent=SUR[s][0]+' · آية '+a+(reps>1?' ('+(k+1)+'/'+reps+')':'');
+        $('#mu-st').textContent='الشيخ بيقرأ…'; au.currentTime=0;
+        await new Promise(res=>{ au.onended=res; au.onerror=res; au.play().catch(res) });
+        if(me!==run) break;
+        const g=+$('#mu-gap').value; $('#mu-st').textContent='دورك… ('+g+' ث)'; await sleep(g*1000);
+      }
+      try{URL.revokeObjectURL(au.src)}catch(e){}
+    }
+    if(me===run){ $('#mu-now').textContent='خلصت'; $('#mu-st').textContent=''; cur=null }
+  });
+  refreshInfo();
+})();
+
   /* anonymous user counter: only plain counter hits leave the phone (no id, name, number or location) */
   var NS='th82bd37f7864cb9c3b30f', BASE='https://abacus.jasoncameron.dev/hit/', LS=localStorage;
   function on(){ return LS.getItem('cnt_off')!=='1'; }
