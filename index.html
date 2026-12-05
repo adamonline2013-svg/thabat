@@ -40,6 +40,10 @@ document.querySelector('a.dl').addEventListener('click',function(){
     }
   }catch(e){}
 });
+</script>  <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./thabat-sw.js');
+}
 </script>
 </body>
 </html>
