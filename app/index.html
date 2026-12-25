@@ -7,7 +7,7 @@
 <script>try{var _n=navigator;if((_n.deviceMemory&&_n.deviceMemory<=2)||(_n.hardwareConcurrency&&_n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");}catch(e){}</script>
 <script>/* web self-update loader: WEB_V is this build's web version. A newer page downloaded by the app (ota_html) replaces this one at start. Two failed starts discard it. */
 (function(){try{
-  window.WEB_V=38;
+  window.WEB_V=39;
   if(window.__OTA){ window.__SKIP=false; return; }
   var raw=localStorage.getItem('ota_html'), v=parseInt(localStorage.getItem('ota_v')||'0',10);
   if(raw && v>window.WEB_V){
@@ -447,6 +447,37 @@ body:has(#s-travel.on) .apphead,body:has(#s-travel.on) .lanterns{display:none}
 #share-message{display:block;width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;min-height:86px}
 #share-status:not(:empty){display:block;color:var(--mut)}
 </style>
+<style>.zk-clock{display:flex;gap:8px;align-items:baseline;justify-content:center}
+#dash-clock-period{font-size:clamp(14px,4vw,23px);font-weight:700;line-height:1}
+#s-home .bigopts>button.zk-tile.opt{grid-column:1/-1;justify-self:center;width:min(calc((100% - 15px)/4),110px)}
+#s-home .bigopts>button.zk-tile .ic{color:#372a15}
+body.on-zakat .apphead,body.on-zakat .lanterns{display:none}
+body.on-zakat .wrap{padding-top:max(env(safe-area-inset-top),12px)}
+.zk-screen .sechead{margin:19px 0 10px}
+.zk-screen .zk-basis{text-align:center;color:var(--mut);font-size:calc(13px * var(--fs,1));margin:6px 4px 13px;line-height:1.5}
+.zk-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;justify-items:center;margin:20px auto;max-width:420px}
+.zk-tiles .zk-tile{width:100%;max-width:126px;aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:5px;min-width:0;border-radius:50%;text-align:center;padding:5px}
+.zk-tiles .zk-tile .ic{width:33px;height:33px;display:grid;place-items:center;border-radius:50%;color:#372a15;background:var(--circle-ink)}
+.zk-tiles .zk-tile svg{width:22px;height:22px}
+.zk-tiles .zk-tile h2{font-size:clamp(12px,calc(13px * var(--fs,1)),18px);line-height:1.25}
+.zk-form,.zk-notes{margin:0 auto 10px;width:100%;max-width:470px}
+.zk-form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.zk-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zk-form label{display:grid;align-content:space-between;gap:4px;min-width:0;font-weight:700;font-size:calc(13px * var(--fs,1));line-height:1.25}
+.zk-form input,.zk-form select{min-height:44px;min-width:0;width:100%;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font:inherit;font-size:max(16px, calc(15px * var(--fs,1)));font-weight:400}
+.zk-form input[aria-invalid=true],.zk-form select[aria-invalid=true]{border-color:#df5656}
+.zk-form [hidden]{display:none!important}
+.zk-form .btn{min-height:44px;margin:2px 0 0;width:100%}
+.zk-result{display:grid;gap:3px;padding:9px 11px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:calc(14px * var(--fs,1));line-height:1.4;overflow-wrap:anywhere}
+.zk-result .zk-amount{font-weight:800;font-size:calc(23px * var(--fs,1));line-height:1.2}
+.zk-result small{color:var(--mut);font-size:calc(12px * var(--fs,1))}
+.zk-notes{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 11px;color:var(--mut);font-size:calc(13px * var(--fs,1));line-height:1.55}
+.zk-notes summary{min-height:44px;line-height:44px;font-weight:700;color:var(--txt);cursor:pointer}
+.zk-notes summary:focus-visible,.zk-tile:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.zk-notes p{margin:0 0 3px}
+.zk-refs{display:flex;flex-wrap:wrap;gap:0 14px}
+.zk-refs a{display:flex;align-items:center;color:var(--txt);min-height:44px;text-underline-offset:4px}
+</style>
 </head>
 <body>
 
@@ -497,7 +528,7 @@ body:has(#s-travel.on) .apphead,body:has(#s-travel.on) .lanterns{display:none}
     <figure id="wallpaper-cover" hidden aria-label="الساعة وتاريخ اليوم وموعد الأذان">
       <img alt="" decoding="async">
       <figcaption class="wallpaper-face">
-        <time id="dash-clock" dir="ltr"></time>
+        <div class="zk-clock" dir="ltr"><time id="dash-clock" dir="ltr"></time><small id="dash-clock-period" dir="rtl" aria-hidden="true"></small></div>
         <div class="wallpaper-dates"><time id="dash-greg"></time><time id="dash-hijri"></time></div>
         <div class="wallpaper-prayer" id="dash-prayer" hidden>
           <h2 id="dash-prayer-name"></h2>
@@ -532,13 +563,14 @@ body:has(#s-travel.on) .apphead,body:has(#s-travel.on) .lanterns{display:none}
 <button class="opt home-jump" type="button" style="--circle-ink:#283858" data-go="s-tasbih"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="28" r="3.7" fill="#f9cf6b"/><circle cx="45" cy="36" r="3.7" fill="#f9cf6b"/><circle cx="39" cy="41" r="3.7" fill="#f9cf6b"/><circle cx="32" cy="43" r="3.7" fill="#f9cf6b"/><circle cx="24" cy="41" r="3.7" fill="#f9cf6b"/><circle cx="19" cy="35" r="3.7" fill="#f9cf6b"/><circle cx="17" cy="28" r="3.7" fill="#f9cf6b"/><circle cx="19" cy="20" r="3.7" fill="#f9cf6b"/><circle cx="25" cy="15" r="3.7" fill="#f9cf6b"/><circle cx="32" cy="13" r="3.7" fill="#f9cf6b"/><circle cx="40" cy="15" r="3.7" fill="#f9cf6b"/><circle cx="45" cy="21" r="3.7" fill="#f9cf6b"/><path d="M32 44v8m0-2 5 6m-5-6-4 6" stroke="#ffda86" stroke-width="3" stroke-linecap="round"/></svg></span><span><h2>السبحة</h2></span></button><button class="opt home-jump" type="button" style="--circle-ink:#dbe7fb" data-go="s-qibla"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m12 23 20-9 20 9v23l-20 10-20-10z" fill="#2b3446"/><path d="m32 34 20-11v23L32 56z" fill="#181e31"/><path d="M12 28l20 10 20-10v6l-20 10-20-10z" fill="#e3ae5a"/><path d="m23 8 9-5 9 5" stroke="#e3a652" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><h2>القبلة</h2></span></button>
 <button class="opt home-jump" type="button" style="--circle-ink:#e7edef" data-go="s-travel"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 21v-9h14v9" stroke="#674d3a" stroke-width="4" fill="none"/><rect x="16" y="19" width="32" height="32" rx="6" fill="#ebad57"/><path d="M25 25v20m14-20v20" stroke="#ab6a33" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="54" r="3" fill="#3a3b47"/><circle cx="41" cy="54" r="3" fill="#3a3b47"/></svg></span><span><h2>المسافر</h2></span></button>
       <a class="opt home-jump" id="home-share" href="https://wa.me/?text=%D8%AB%D8%A8%D8%A7%D8%AA+%7C+%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA+%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9+%D9%88%D8%A7%D9%84%D8%A3%D8%B0%D9%83%D8%A7%D8%B1+%D9%88%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%0A%D8%AD%D9%85%D9%91%D9%84+%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82+%D9%85%D9%86+%D9%87%D9%86%D8%A7%3A%0Ahttps%3A%2F%2Fadamonline2013-svg.github.io%2Fthabat%2F" target="_blank" rel="noopener noreferrer" style="--circle-ink:#e7f2dd"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none"><path d="M32 48V31m0 2C29 18 17 18 12 18c0 11 7 17 20 15Zm0 0c2-13 12-17 22-17-1 12-9 20-22 17Z" stroke="#2c7c55" fill="#82b357" stroke-width="3" stroke-linejoin="round"/><path d="M11 48h10l10 5 16-6c3-1 5-5 2-7-1-1-4 0-6 0l-10 4-8-1-6-4-8 2Z" fill="#e9a97b"/></svg></span><span><h2>الأجر بالنشر</h2></span></a>
+      <button class="opt home-jump zk-tile" type="button" style="--circle-ink:#f9df9a" data-go="s-zakat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-5 1h10M4 7h16M4 7l-3 7h6L4 7Zm16 0-3 7h6l-3-7ZM1 14c.5 2 5.5 2 6 0m10 0c.5 2 5.5 2 6 0"/></svg></span><span><h2>الزكاة</h2></span></button>
       <div id="share-fallback" hidden><button class="btn dim" id="share-copy" type="button">نسخ رسالة المشاركة</button><textarea id="share-message" aria-label="رسالة مشاركة ثبات" readonly hidden></textarea><small id="share-status" role="status"></small></div>
     <div class="opt" id="rm-card" style="padding:16px 18px;display:block;cursor:default">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
           <span class="ic" style="width:44px;height:44px;flex:0 0 44px"><svg viewBox="0 0 24 24" fill="none" stroke="#e02424" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
           <span><h2 style="font-size:calc(19px * var(--fs,1))">باقي على رمضان 1448</h2><p id="rm-sub">أول يوم متوقع: 8 فبراير 2027</p></span>
         </div>
-        <div id="rm-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;direction:rtl">
+        <div id="rm-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;direction:ltr">
           <div><b id="rm-d" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">يوم</small></div>
           <div><b id="rm-h" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">ساعة</small></div>
           <div><b id="rm-m" style="display:block;font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.5px;direction:ltr;font-size:calc(28px * var(--fs,1));color:var(--gold,#d4af37)">0</b><small style="color:var(--mut)">دقيقة</small></div>
@@ -549,6 +581,7 @@ body:has(#s-travel.on) .apphead,body:has(#s-travel.on) .lanterns{display:none}
                       </div>
   </section>
 
+<section id="s-zakat" class="screen zk-screen"><div class="backrow"><button class="btn-back" type="button" data-go="s-home">← رجوع</button></div><div class="sechead"><h2>الزكاة</h2></div><div class="zk-tiles"><button class="opt home-jump zk-tile" type="button" style="--circle-ink:#fbdf94" data-go="s-zk-gold"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l4-3h8l4 3 2 10H2L4 8Zm0 0h16M8 13h8"/></svg></span><span><h2>الذهب</h2></span></button><button class="opt home-jump zk-tile" type="button" style="--circle-ink:#d7edd9" data-go="s-zk-money"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10a4 4 0 0 0 4-4m10 0a4 4 0 0 0 4 4M3 14a4 4 0 0 1 4 4m10 0a4 4 0 0 1 4-4M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></span><span><h2>المال</h2></span></button><button class="opt home-jump zk-tile" type="button" style="--circle-ink:#f1e9c4" data-go="s-zk-crops"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V8m0 5C6 13 3 9 3 5c4 0 9 3 9 8Zm0 3c0-5 5-8 9-8 0 4-3 8-9 8Zm0-8c-2-3-2-5 0-7 2 2 2 4 0 7Z"/></svg></span><span><h2>الزروع والثمار</h2></span></button></div><p class="zk-basis">الحساب وفق دار الإفتاء المصرية</p></section><section id="s-zk-gold" class="screen zk-screen"><div class="backrow"><button class="btn-back" type="button" data-go="s-zakat">← رجوع</button></div><div class="sechead"><h2>زكاة الذهب</h2></div><p class="zk-basis">للذهب المدخر، وفق دار الإفتاء المصرية</p><form class="zk-form" id="zk-gold" novalidate><div class="zk-pair"><label for="zg-karat">العيار<select id="zg-karat" required><option value="24">24</option><option value="23">23</option><option value="22">22</option><option value="21" selected>21</option><option value="20">20</option><option value="19">19</option><option value="18">18</option><option value="17">17</option><option value="16">16</option><option value="15">15</option><option value="14">14</option><option value="13">13</option><option value="12">12</option><option value="11">11</option><option value="10">10</option><option value="9">9</option><option value="8">8</option><option value="7">7</option><option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option><option value="other">عيار عشري</option></select></label><label for="zg-currency">العملة<select id="zg-currency" required><option value="">اختر</option><option value="egp">جنيه مصري</option><option value="sar">ريال سعودي</option></select></label></div><div id="zg-custom-wrap" hidden><label for="zg-custom">العيار (من 1 إلى 24)<input id="zg-custom" type="text" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="22" placeholder="23.5" required></label></div><div class="zk-pair"><label for="zg-weight">الوزن بالجرام<input id="zg-weight" type="text" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="22" placeholder="100" required></label><label for="zg-price">سعر الجرام (اختياري)<input id="zg-price" type="text" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="22" placeholder="300"></label></div><label for="zg-year">مرّ عام هجري على بلوغ النصاب؟<select id="zg-year" required><option value="">اختر</option><option value="yes">نعم</option><option value="no">لا</option><option value="unknown">مش متأكد</option></select></label><button class="btn" type="submit">احسب الزكاة</button><output class="zk-result" id="zg-result" aria-live="polite" hidden></output></form><details class="zk-notes"><summary>طريقة الحساب والمصادر</summary><p>النصاب يعادل <bdi>85</bdi> جرامًا من عيار <bdi>21</bdi>. بعد مرور عام هجري، الزكاة <bdi>2.5%</bdi> من قيمة الذهب المدخر. احسب وزن الذهب من غير أحجار، وسيظهر الناتج بالجرام. لو عايز القيمة بالجنيه أو الريال، اكتب سعر جرام نفس العيار بلا مصنعية. الحلي للزينة له حكم مختلف. لو عندك ذهب بعيارات مختلفة أو أموال أخرى، قد يلزم جمعها. الدليل السعودي يعتمد <bdi>85</bdi> جرامًا من الذهب الخالص للذهب.</p><div class="zk-refs"><a href="https://www.dar-alifta.org/ar/fatwa/details/20631/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%AD%D9%84%D9%8A-%D9%85%D9%86-%D8%A7%D9%84%D8%B0%D9%87%D8%A8-%D8%A7%D9%84%D8%B0%D9%8A-%D8%AA%D9%85%D8%AA%D9%84%D9%83%D9%87-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9" target="_blank" rel="noopener noreferrer">دار الإفتاء المصرية</a> <a href="https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf" target="_blank" rel="noopener noreferrer">الدليل السعودي (زاتكا)</a></div></details></section><section id="s-zk-money" class="screen zk-screen"><div class="backrow"><button class="btn-back" type="button" data-go="s-zakat">← رجوع</button></div><div class="sechead"><h2>زكاة المال</h2></div><p class="zk-basis">وفق دار الإفتاء المصرية</p><form class="zk-form" id="zk-money" novalidate><label for="zm-currency">العملة<select id="zm-currency" required><option value="">اختر</option><option value="egp">جنيه مصري</option><option value="sar">ريال سعودي</option></select></label><label for="zm-total">المال الخاضع للزكاة<input id="zm-total" type="text" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="22" placeholder="35000" required></label><label for="zm-price">سعر جرام الذهب عيار 21 بنفس العملة<input id="zm-price" type="text" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="22" placeholder="300" required></label><label for="zm-year">مرّ عام هجري على بلوغ النصاب؟<select id="zm-year" required><option value="">اختر</option><option value="yes">نعم</option><option value="no">لا</option><option value="unknown">مش متأكد</option></select></label><button class="btn" type="submit">احسب الزكاة</button><output class="zk-result" id="zm-result" aria-live="polite" hidden></output></form><details class="zk-notes"><summary>طريقة الحساب والمصادر</summary><p>أدخل المال الفاضل عن احتياجاتك الأصلية والخالي من الدَّين. النصاب يعادل سعر <bdi>85</bdi> جرامًا من عيار <bdi>21</bdi>، والزكاة <bdi>2.5%</bdi> من المال كله بعد مرور عام هجري على بلوغ النصاب. الدليل السعودي يحسب نصاب النقود على الأقل من نصابي الذهب والفضة. تغيير العملة لا يغير القاعدة.</p><div class="zk-refs"><a href="https://www.dar-alifta.org/ar/fatwa/details/18349/%D9%86%D8%B5%D8%A7%D8%A8-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84-%D9%88%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%B1-%D8%A7%D9%84%D9%88%D8%A7%D8%AC%D8%A8-%D9%81%D9%8A-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC%D9%87%D8%A7" target="_blank" rel="noopener noreferrer">دار الإفتاء المصرية</a> <a href="https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf" target="_blank" rel="noopener noreferrer">الدليل السعودي (زاتكا)</a></div></details></section><section id="s-zk-crops" class="screen zk-screen"><div class="backrow"><button class="btn-back" type="button" data-go="s-zakat">← رجوع</button></div><div class="sechead"><h2>زكاة الزروع والثمار</h2></div><p class="zk-basis">تقدير للمحصول وقت الحصاد، وفق دار الإفتاء المصرية</p><form class="zk-form" id="zk-crops" novalidate><label for="zc-crop">المحصول<select id="zc-crop" required><option value="">اختر</option><option value="wheat">قمح</option><option value="barley">شعير</option><option value="dates">تمر</option><option value="raisins">زبيب</option><option value="mango">مانجو</option><option value="grapes">عنب</option><option value="pomegranates">رمان</option><option value="citrus">موالح</option><option value="potatoes">بطاطس</option><option value="other">محصول آخر</option></select></label><label for="zc-weight">وزن المحصول الواحد بالكيلو<input id="zc-weight" type="text" dir="ltr" inputmode="decimal" autocomplete="off" maxlength="22" placeholder="800" required></label><label for="zc-irrig">طريقة الري<select id="zc-irrig" required><option value="">اختر</option><option value="natural">بلا تكلفة (مطر ونحوه)</option><option value="paid">بآلة أو بتكلفة</option><option value="mixed">الطريقتان / مش متأكد</option></select></label><button class="btn" type="submit">احسب الزكاة</button><output class="zk-result" id="zc-result" aria-live="polite" hidden></output></form><details class="zk-notes"><summary>طريقة الحساب والمصادر</summary><p>نصاب الزروع والثمار خمسة أوسق؛ وفي هذا الحساب يُقدّر بحوالي <bdi>612</bdi> كجم. الزكاة <bdi>10%</bdi> فيما يُسقى بلا تكلفة و<bdi>5%</bdi> فيما يُسقى بآلة أو بتكلفة. لا تجمع محاصيل من أجناس مختلفة. لو المحصول قريب من النصاب أو عندك ري مختلط، اسأل دار الإفتاء. في بعض الفاكهة خلاف، مثل المانجو.</p><div class="zk-refs"><a href="https://www.dar-alifta.org/ar/fatwa/details/13476/%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D8%B2%D8%B1%D9%88%D8%B9-%D9%88%D8%A7%D9%84%D8%AB%D9%85%D8%A7%D8%B1-%D9%88%D8%B5%D9%88%D8%B1%D8%A9-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC%D9%87%D8%A7" target="_blank" rel="noopener noreferrer">فتوى الزروع والثمار</a> <a href="https://www.dar-alifta.org/ar/fatwa/details/14941/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D9%81%D8%A7%D9%83%D9%87%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%86%D8%AC%D9%88" target="_blank" rel="noopener noreferrer">فتوى زكاة المانجو</a> <a href="https://www.dar-alifta.org/ar/Fatwa/Details/15207/%D8%AD%D9%83%D9%85-%D9%86%D8%B5%D8%A7%D8%A8-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D8%B2%D8%B1%D9%88%D8%B9-%D8%B9%D9%86%D8%AF-%D8%AA%D9%86%D9%88%D8%B9-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B5%D9%8A%D9%84" target="_blank" rel="noopener noreferrer">تنوع المحاصيل</a> <a href="https://binbaz.org.sa/fatwas/18798/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D8%AD%D8%A8%D9%88%D8%A8-%D9%88%D9%86%D8%B5%D8%A7%D8%A8%D9%87%D8%A7-%D9%88%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D9%81%D8%A7%D9%83%D9%87%D8%A9" target="_blank" rel="noopener noreferrer">الرأي السعودي في الفاكهة</a></div></details></section>
   <section id="s-listen" class="screen"><div id="thabat-listening"></div></section>
   <!-- STORIES -->
 
@@ -895,11 +928,12 @@ const store = {
   set(k, v){ try{ localStorage.setItem('thabat_'+k, JSON.stringify(v)); }catch(e){} }
 };
 function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms); }
-const HASH = { 's-home':'#/home', 's-prayer':'#/prayer', 's-azkar':'#/azkar', 's-tasbih':'#/tasbih','s-travel':'#/travel', 's-settings':'#/settings', 's-quran':'#/quran', 's-qibla':'#/qibla', 's-listen':'#/listen' };
+const HASH = { 's-home':'#/home', 's-prayer':'#/prayer', 's-azkar':'#/azkar', 's-tasbih':'#/tasbih','s-zakat':'#/zakat','s-zk-gold':'#/zakat/gold','s-zk-money':'#/zakat/money','s-zk-crops':'#/zakat/crops','s-travel':'#/travel', 's-settings':'#/settings', 's-quran':'#/quran', 's-qibla':'#/qibla', 's-listen':'#/listen' };
 function show(id, push){
   if(id==='s-prayer'){queueMicrotask(()=>{if(hasPrayerArea()&&sheikh&&!draftPrayerSheikh)renderActive();else renderSheikhs();preloadAdhan();});}else{stopInlinePreview();draftPrayerSheikh=null;}
   document.body.classList.toggle('on-home', id==='s-home');
   document.body.classList.toggle('on-listen', id==='s-listen');
+  document.body.classList.toggle('on-zakat', id==='s-zakat'||id.startsWith('s-zk-'));
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('#'+id).classList.add('on'); window.scrollTo({top:0});
   if(window._lazy && window._lazy[id]){ const f=window._lazy[id]; delete window._lazy[id]; f(); } else if(!window._lazy){ (window._lazyPending=window._lazyPending||[]).push(id); }
@@ -913,6 +947,10 @@ function routeFromHash(){
   else if(h==='#/settings') show('s-settings', false);
   else if(h==='#/azkar'||h.startsWith('#/azkar/')) show('s-azkar', false);
   else if(h==='#/tasbih') show('s-tasbih', false);
+  else if(h==='#/zakat') show('s-zakat', false);
+  else if(h==='#/zakat/gold') show('s-zk-gold', false);
+  else if(h==='#/zakat/money') show('s-zk-money', false);
+  else if(h==='#/zakat/crops') show('s-zk-crops', false);
   else if(h==='#/travel') show('s-travel', false);
   else if(h==='#/qibla') show('s-qibla', false);
   else if(h==='#/quran') show('s-quran', false);
@@ -1882,8 +1920,8 @@ function homeTimings(now,np){
 function refresh(){
  if(document.hidden||!el('s-home').classList.contains('on'))return;
  const now=new Date(),day=dayKey(now);
- const clock=dashNum.format(now.getHours())+':'+dashNum.format(now.getMinutes());
- const clockEl=el('dash-clock');if(clockEl.textContent!==clock){clockEl.textContent=clock;clockEl.dateTime=clock;}
+ const hour=now.getHours(), mins=dashNum.format(now.getMinutes()), clock=String(hour%12||12)+':'+mins, period=hour<12?'ص':'م';
+ const clockEl=el('dash-clock');if(clockEl.textContent!==clock||el('dash-clock-period').textContent!==period){clockEl.textContent=clock;clockEl.dateTime=dashNum.format(hour)+':'+mins;clockEl.setAttribute('aria-label',clock+' '+(hour<12?'صباحًا':'مساءً'));el('dash-clock-period').textContent=period;}
  if(day!==lastDate){lastDate=day;el('dash-greg').dateTime=day;el('dash-greg').textContent=geo.format(now);el('dash-hijri').textContent=hijri?hijri.format(now):'غير متاح';}
  let n=null;try{n=nextPrayer();}catch{}
  homeTimings(now,n);
@@ -2294,5 +2332,86 @@ payload={"verse":"لِيَجْزِيَهُمُ ٱللَّهُ أَحْسَنَ �
 window.thabatListeningPlaying=()=>state==='player'&&!audio.paused&&!audio.ended;window.thabatListenRoute=id=>{if(id==='s-listen'){if(state==='home')renderReaders();}else if(state!=='home'){seq++;cancel?.abort();clearWatch();expected='';state='home';audio.pause();audio.removeAttribute('src');audio.load();app.replaceChildren();}};window.thabatListenRoute(location.hash==='#/listen'?'s-listen':'s-home');
 
 })();</script>
+<script>(()=>{
+ const el=id=>document.getElementById(id);
+ const fmt = new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
+ const money = new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const units={egp:'جنيه مصري',sar:'ريال سعودي'};
+ const fixNum=str=>str.trim().replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)-(ch.charCodeAt(0)<=0x669?0x660:0x6f0))).replace(/٫/g,'.');
+ const n=id=>{
+   const raw=fixNum(el(id).value);
+   if(!/^(?:\d+(?:\.\d{0,4})?|\.\d{1,4})$/.test(raw)) return null;
+   const value=Number(raw);
+   return Number.isFinite(value)&&value>=0&&value<=1e10?value:null;
+ };
+ el('zg-karat').addEventListener('change',()=>el('zg-custom-wrap').hidden=el('zg-karat').value!=='other');
+ function result(out,{title,amount,unit,note}){
+   out.textContent='';
+   const heading=document.createElement('strong');heading.textContent=title;out.append(heading);
+   if(amount!==undefined){const line=document.createElement('span'),num=document.createElement('bdi');line.className='zk-amount';num.dir='ltr';num.textContent=amount;line.append(num,' '+unit);out.append(line);}
+   if(note){const sub=document.createElement('small');sub.textContent=note;out.append(sub);}
+   out.hidden=false;
+ }
+ const cashAmount=value=>value>0&&value<.01?'أقل من 0.01':money.format(value);
+ // Compare the gold content, not the selected karat price. Rates and currency do not change the threshold.
+ const goldMeets=(grams,karat)=>grams*karat>=85*21-1e-9;
+ const nearNisab=()=>'لو عندك ذهب أو مال آخر قد يدخل في حساب النصاب.';
+ function issue(id,message){return {issue:id,title:message};}
+ function waitYear(id){
+   switch(el(id).value){
+     case 'yes':return null;
+     case 'no':return {title:'لم تجب الزكاة بعد',note:'يلزم مرور عام هجري بعد بلوغ النصاب.'};
+     case 'unknown':return {title:'تأكد من مرور عام هجري',note:'السنة تُحسب من وقت بلوغ النصاب.'};
+     default:return issue(id,'حدد هل مرّ عام هجري على بلوغ النصاب.');
+   }
+ }
+ function gold(){
+   const sel=el('zg-karat').value,karat=sel==='other'?n('zg-custom'):Number(sel);
+   const weight=n('zg-weight'),currency=el('zg-currency').value;
+   if(karat===null||karat<1||karat>24) return issue('zg-custom','أدخل عيارًا من 1 إلى 24.');
+   if(weight===null) return issue('zg-weight','أدخل وزنًا صحيحًا بالجرام من غير فواصل الآلاف.');
+   const line='نصاب هذا العيار حوالي '+fmt.format(85*21/karat)+' جرام.';
+   if(!goldMeets(weight,karat)) return {title:'هذا الذهب وحده أقل من النصاب',note:line+' '+nearNisab()};
+   const year=waitYear('zg-year');if(year)return year;
+   if(!el('zg-price').value.trim())return {title:'الزكاة المقدّرة',amount:fmt.format(weight*.025),unit:'جرام من هذا العيار',note:line+' الزكاة 2.5% من الوزن.'};
+   if(!units[currency])return issue('zg-currency','اختر العملة.');
+   const price=n('zg-price');if(price===null||price<=0||price*weight>1e13)return issue('zg-price','أدخل سعر جرام صحيحًا أكبر من صفر.');
+   return {title:'الزكاة المقدّرة',amount:cashAmount(price*weight*.025),unit:units[currency],note:line+' الزكاة 2.5% من القيمة.'};
+ }
+ function cash(){
+   const currency=el('zm-currency').value,total=n('zm-total'),price=n('zm-price');
+   if(!units[currency])return issue('zm-currency','اختر العملة.');
+   if(total===null)return issue('zm-total','أدخل مبلغًا صحيحًا من غير فواصل الآلاف.');
+   if(price===null||price<=0)return issue('zm-price','أدخل سعر جرام صحيحًا أكبر من صفر.');
+   const threshold=85*price, note='النصاب بسعرك: '+fmt.format(threshold)+' '+units[currency]+'.';
+   if(total<threshold-1e-8)return {title:'هذا المبلغ وحده أقل من النصاب',note:note+' '+nearNisab()};
+   const year=waitYear('zm-year');if(year)return year;
+   return {title:'الزكاة المقدّرة',amount:cashAmount(total*.025),unit:units[currency],note:note+' الزكاة 2.5% من المبلغ كله.'};
+ }
+ function crops(){
+   const kind=el('zc-crop').value,weight=n('zc-weight'),irrig=el('zc-irrig').value;
+   if(!kind)return issue('zc-crop','اختر المحصول.');
+   if(kind==='other')return {title:'اسأل دار الإفتاء عن هذا المحصول',note:'حكم الزكاة يختلف بحسب نوع المحصول.'};
+   if(weight===null)return issue('zc-weight','أدخل وزنًا صحيحًا بالكيلو من غير فواصل الآلاف.');
+   const note='النصاب حوالي 612 كجم؛ إذا كان المحصول قريبًا منه، تحقّق من دار الإفتاء.';
+   if(weight<612)return {title:'أقل من النصاب التقديري',note};
+   if(!irrig)return issue('zc-irrig','اختر طريقة الري.');
+   if(irrig==='mixed')return {title:'اسأل دار الإفتاء عن الري المختلط',note:'النسبة تعتمد على طريقة الري؛ الحاسبة لا تفترضها.'};
+   const rate=irrig==='natural'?.10:.05;
+   return {title:'الزكاة المقدّرة من المحصول',amount:fmt.format(weight*rate),unit:'كجم',note:Math.round(rate*100)+'% من المحصول وقت الحصاد. '+note};
+ }
+ for(const [formId,outId,calc] of [['zk-gold','zg-result',gold],['zk-money','zm-result',cash],['zk-crops','zc-result',crops]]){
+   const form=el(formId),out=el(outId);
+   const reset=()=>{out.hidden=true;form.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));};
+   form.addEventListener('input',reset);form.addEventListener('change',reset);
+   form.querySelectorAll('input').forEach(field=>field.addEventListener('blur',()=>{field.value=fixNum(field.value);}));
+   form.addEventListener('submit',e=>{
+     e.preventDefault();reset();const data=calc();result(out,data);
+     if(data.issue){const field=el(data.issue);field.setAttribute('aria-invalid','true');field.focus();}
+     else out.scrollIntoView({block:'nearest'});
+   });
+ }
+})();
+</script>
 </body>
 </html>
